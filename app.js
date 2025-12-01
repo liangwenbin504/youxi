@@ -165,12 +165,17 @@ class App {
         // 加载登录组件
         this.loadLoginComponents();
         break;
+      case 'control.html':
+        // 加载控制页面组件
+        this.loadControlComponents();
+        break;
       case 'index.html':
         // 加载主页面组件
         this.loadMainComponents();
         break;
       default:
         console.warn('未知页面:', currentPage);
+        // 如果是游戏页面，无需特殊加载
         break;
     }
   }
@@ -226,6 +231,32 @@ class App {
   defaultMainLogic() {
     // 这里可以添加一些简单的主页面逻辑，以便在组件未加载时使用
     console.log('使用默认主页面逻辑');
+  }
+  
+  // 加载控制页面组件
+  loadControlComponents() {
+    console.log('加载控制页面组件...');
+    
+    // 检查是否已加载登录组件
+    if (typeof LoginManager !== 'undefined') {
+      // 准备依赖项
+      const config = window.config;
+      const validator = window.validator;
+      const studentManager = window.studentManager || window.studentDB;
+      const dataImporter = window.dataImporter;
+      
+      // 初始化登录管理器并注入依赖
+      new LoginManager(config, validator, studentManager, dataImporter);
+    } else {
+      console.warn('LoginManager未定义，使用默认控制页面逻辑');
+      this.defaultControlLogic();
+    }
+  }
+  
+  // 默认控制页面逻辑
+  defaultControlLogic() {
+    // 这里可以添加一些简单的控制页面逻辑，以便在组件未加载时使用
+    console.log('使用默认控制页面逻辑');
   }
 }
 

@@ -4,6 +4,7 @@ class Router {
     // 路由配置
     this.routes = {
       'login.html': 'login',
+      'control.html': 'control',
       'index.html': 'main'
     };
     
@@ -31,9 +32,14 @@ class Router {
     const currentPage = window.location.pathname.split('/').pop();
     const route = this.routes[currentPage];
     
+    console.log('当前路由:', currentPage, '路由类型:', route);
+    
     if (route === 'main') {
       // 检查登录状态
       this.checkLogin();
+    } else if (route === 'control') {
+      // 控制页面可以直接访问
+      console.log('访问控制页面');
     }
   }
   
