@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预览调试系统</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* 主容器 */
+        .debug-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* 顶部导航栏 */
+        .debug-header {
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .debug-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .debug-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .control-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .control-btn:active {
+            background-color: #3e8e41;
+        }
+        
+        /* 主内容区域 */
+        .debug-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* 左侧调试面板 */
+        .debug-panel {
+            width: 300px;
+            background-color: #2d3748;
+            color: white;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-section {
+            padding: 15px;
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+        
+        /* 设备选择器 */
+        .device-selector {
+            margin-bottom: 15px;
+        }
+        
+        .device-selector label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .device-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #4a5568;
+            border-radius: 4px;
+            background-color: #4a5568;
+            color: white;
+            font-size: 14px;
+        }
+        
+        /* 调试信息 */
+        .debug-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .info-label {
+            color: #a0aec0;
+        }
+        
+        .info-value {
+            color: #48bb78;
+        }
+        
+        /* 错误信息 */
+        .error-section {
+            background-color: #742a2a;
+            border-left: 4px solid #e53e3e;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        
+        .error-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        /* 变量监控 */
+        .variable-section {
+            margin-bottom: 10px;
+        }
+        
+        .variable-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .variable-name {
+            color: #4299e1;
+        }
+        
+        .variable-value {
+            color: #f6e05e;
+        }
+        
+        /* 调试历史 */
+        .history-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background-color: #4a5568;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .history-item:hover {
+            background-color: #718096;
+        }
+        
+        /* 右侧预览区域 */
+        .preview-area {
+            flex: 1;
+            background-color: white;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-header {
+            padding: 10px;
+            background-color: #e2e8f0;
+            border-bottom: 1px solid #cbd5e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .preview-url {
+            font-size: 14px;
+            color: #4a5568;
+        }
+        
+        /* 预览iframe */
+        .preview-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background-color: white;
+        }
+        
+        /* 底部状态栏 */
+        .debug-footer {
+            background-color: #2d3748;
+            color: white;
+            padding: 8px 15px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-item {
+            margin-right: 20px;
+        }
+        
+        .status-value {
+            color: #48bb78;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .debug-main {
+                flex-direction: column;
+            }
+            
+            .debug-panel {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .preview-area {
+                flex: 1;
+            }
+        }
+        
+        /* 操作指引 */
+        .help-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .help-content {
+            background-color: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .help-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .help-section {
+            margin-bottom: 15px;
+        }
+        
+        .help-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .help-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .shortcut {
+            background-color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        /* 性能分析工具 */
+        .performance-chart {
+            width: 100%;
+            height: 150px;
+            background-color: #4a5568;
+            border-radius: 4px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            background-color: #48bb78;
+            width: 5px;
+            margin-right: 2px;
+            transition: height 0.3s;
+        }
+        
+        /* 断点调试 */
+        .breakpoint-list {
+            margin-top: 10px;
+        }
+        
+        .breakpoint-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background-color: #742a2a;
+            border-radius: 4px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .breakpoint-remove {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .breakpoint-remove:hover {
+            color: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <!-- 顶部导航栏 -->
+        <header class="debug-header">
+            <div class="debug-title">预览调试系统</div>
+            <div class="debug-controls">
+                <button class="control-btn" id="refreshBtn">刷新</button>
+                <button class="control-btn" id="clearBtn">清除控制台</button>
+                <button class="control-btn" id="helpBtn">帮助</button>
+            </div>
+        </header>
+        
+        <!-- 主内容区域 -->
+        <main class="debug-main">
+            <!-- 左侧调试面板 -->
+            <aside class="debug-panel">
+                <!-- 设备选择 -->
+                <div class="panel-section">
+                    <div class="panel-title">设备选择</div>
+                    <div class="device-selector">
+                        <label for="deviceSelect">选择设备:</label>
+                        <select id="deviceSelect" class="device-select">
+                            <option value="desktop">桌面端 (1920x1080)</option>
+                            <option value="laptop">笔记本 (1366x768)</option>
+                            <option value="tablet">平板 (768x1024)</option>
+                            <option value="mobile">手机 (375x667)</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                    <div class="custom-size" style="display: none; margin-top: 10px;">
+                        <label for="widthInput">宽度:</label>
+                        <input type="number" id="widthInput" placeholder="宽度" style="width: 100%; padding: 5px; margin-bottom: 5px; background-color: #4a5568; border: 1px solid #718096; color: white; border-radius: 3px;">
+                        <label for="heightInput">高度:</label>
+                        <input type="number" id="heightInput" placeholder="高度" style="width: 100%; padding: 5px; background-color: #4a5568; border: 1px solid #718096; color: white; border-radius: 3px;">
+                    </div>
+                </div>
+                
+                <!-- 调试信息 -->
+                <div class="panel-section">
+                    <div class="panel-title">调试信息</div>
+                    <div class="debug-info">
+                        <div class="info-item">
+                            <span class="info-label">当前URL:</span>
+                            <span class="info-value" id="currentUrl">login.html</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">加载时间:</span>
+                            <span class="info-value" id="loadTime">0ms</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">状态:</span>
+                            <span class="info-value" id="status">就绪</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 错误信息 -->
+                <div class="panel-section">
+                    <div class="panel-title">错误信息</div>
+                    <div id="errorContainer"></div>
+                </div>
+                
+                <!-- 变量监控 -->
+                <div class="panel-section">
+                    <div class="panel-title">变量监控</div>
+                    <div id="variableContainer"></div>
+                </div>
+                
+                <!-- 断点调试 -->
+                <div class="panel-section">
+                    <div class="panel-title">断点调试</div>
+                    <div id="breakpointContainer"></div>
+                </div>
+                
+                <!-- 性能分析 -->
+                <div class="panel-section">
+                    <div class="panel-title">性能分析</div>
+                    <div class="performance-chart" id="performanceChart"></div>
+                </div>
+                
+                <!-- 调试历史 -->
+                <div class="panel-section">
+                    <div class="panel-title">调试历史</div>
+                    <div id="historyContainer"></div>
+                </div>
+            </aside>
+            
+            <!-- 右侧预览区域 -->
+            <section class="preview-area">
+                <div class="preview-header">
+                    <div class="preview-url">预览URL: <span id="previewUrl">login.html</span></div>
+                    <div class="preview-controls">
+                        <input type="text" id="urlInput" placeholder="输入URL" style="padding: 5px; border: 1px solid #cbd5e0; border-radius: 3px; margin-right: 10px;">
+                        <button class="control-btn" style="padding: 5px 10px; font-size: 12px;">跳转</button>
+                    </div>
+                </div>
+                <iframe class="preview-iframe" id="previewIframe" src="login.html"></iframe>
+            </section>
+        </main>
+        
+        <!-- 底部状态栏 -->
+        <footer class="debug-footer">
+            <div>
+                <span class="status-item">状态: <span class="status-value" id="footerStatus">就绪</span></span>
+                <span class="status-item">内存使用: <span class="status-value" id="memoryUsage">0MB</span></span>
+            </div>
+            <div>
+                <span class="status-item">快捷键: <span class="shortcut">F5</span> 刷新 | <span class="shortcut">F12</span> 帮助 | <span class="shortcut">Ctrl+L</span> 清除控制台</span>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- 操作指引弹窗 -->
+    <div class="help-overlay" id="helpOverlay" style="display: none;">
+        <div class="help-content">
+            <div class="help-title">操作指引</div>
+            <div class="help-section">
+                <div class="help-section-title">基本操作</div>
+                <div class="help-item">• <span class="shortcut">F5</span> 或点击"刷新"按钮：刷新预览页面</div>
+                <div class="help-item">• <span class="shortcut">Ctrl+L</span> 或点击"清除控制台"按钮：清除错误信息</div>
+                <div class="help-item">• <span class="shortcut">F12</span> 或点击"帮助"按钮：显示操作指引</div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">设备预览</div>
+                <div class="help-item">• 选择不同设备类型，预览页面在不同尺寸下的效果</div>
+                <div class="help-item">• 选择"自定义"可以手动输入宽度和高度</div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">调试功能</div>
+                <div class="help-item">• 实时显示页面加载时间和状态</div>
+                <div class="help-item">• 自动捕获和显示JavaScript错误</div>
+                <div class="help-item">• 监控关键变量的变化</div>
+                <div class="help-item">• 支持断点调试功能</div>
+                <div class="help-item">• 实时性能分析和图表展示</div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">调试历史</div>
+                <div class="help-item">• 自动记录调试过程中的关键事件</div>
+                <div class="help-item">• 点击历史记录可以回溯到之前的状态</div>
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="control-btn" onclick="document.getElementById('helpOverlay').style.display = 'none'">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 调试系统主类
+        class DebugSystem {
+            constructor() {
+                this.iframe = document.getElementById('previewIframe');
+                this.debugHistory = [];
+                this.performanceData = [];
+                this.variables = {};
+                this.breakpoints = [];
+                this.isDebugging = false;
+                this.currentStep = 0;
+                
+                this.init();
+            }
+            
+            // 初始化调试系统
+            init() {
+                this.bindEvents();
+                this.initDeviceSelector();
+                this.initErrorHandling();
+                this.initVariableMonitoring();
+                this.initPerformanceMonitoring();
+                this.initHistory();
+                this.initBreakpointDebugging();
+                this.updateStatus('就绪');
+            }
+            
+            // 绑定事件
+            bindEvents() {
+                // 刷新按钮
+                document.getElementById('refreshBtn').addEventListener('click', () => {
+                    this.refreshPreview();
+                });
+                
+                // 清除控制台按钮
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    this.clearConsole();
+                });
+                
+                // 帮助按钮
+                document.getElementById('helpBtn').addEventListener('click', () => {
+                    this.showHelp();
+                });
+                
+                // URL输入框
+                document.getElementById('urlInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.navigateToUrl();
+                    }
+                });
+                
+                // 跳转按钮
+                document.querySelector('.preview-controls .control-btn').addEventListener('click', () => {
+                    this.navigateToUrl();
+                });
+                
+                // 快捷键支持
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'F5') {
+                        e.preventDefault();
+                        this.refreshPreview();
+                    } else if (e.key === 'F12') {
+                        e.preventDefault();
+                        this.showHelp();
+                    } else if (e.ctrlKey && e.key === 'l') {
+                        e.preventDefault();
+                        this.clearConsole();
+                    } else if (e.ctrlKey && e.key === 'b') {
+                        e.preventDefault();
+                        this.toggleBreakpoint();
+                    } else if (e.key === 'F10') {
+                        e.preventDefault();
+                        this.stepOver();
+                    } else if (e.key === 'F11') {
+                        e.preventDefault();
+                        this.stepInto();
+                    } else if (e.key === 'F8') {
+                        e.preventDefault();
+                        this.continueExecution();
+                    }
+                });
+                
+                // 监听iframe加载事件
+                this.iframe.addEventListener('load', () => {
+                    this.handleIframeLoad();
+                });
+            }
+            
+            // 初始化设备选择器
+            initDeviceSelector() {
+                const deviceSelect = document.getElementById('deviceSelect');
+                const customSize = document.querySelector('.custom-size');
+                
+                deviceSelect.addEventListener('change', (e) => {
+                    if (e.target.value === 'custom') {
+                        customSize.style.display = 'block';
+                    } else {
+                        customSize.style.display = 'none';
+                        this.setDeviceSize(e.target.value);
+                    }
+                });
+                
+                // 自定义尺寸输入事件
+                document.getElementById('widthInput').addEventListener('change', () => {
+                    this.setCustomSize();
+                });
+                
+                document.getElementById('heightInput').addEventListener('change', () => {
+                    this.setCustomSize();
+                });
+            }
+            
+            // 设置设备尺寸
+            setDeviceSize(deviceType) {
+                const sizes = {
+                    desktop: { width: 1920, height: 1080 },
+                    laptop: { width: 1366, height: 768 },
+                    tablet: { width: 768, height: 1024 },
+                    mobile: { width: 375, height: 667 }
+                };
+                
+                const size = sizes[deviceType];
+                if (size) {
+                    this.iframe.style.width = `${size.width}px`;
+                    this.iframe.style.height = `${size.height}px`;
+                    this.iframe.style.maxWidth = '100%';
+                    this.iframe.style.maxHeight = '100%';
+                    this.iframe.style.margin = '0 auto';
+                    this.iframe.style.display = 'block';
+                    
+                    this.addToHistory(`切换到${deviceType}设备预览`);
+                }
+            }
+            
+            // 设置自定义尺寸
+            setCustomSize() {
+                const width = parseInt(document.getElementById('widthInput').value);
+                const height = parseInt(document.getElementById('heightInput').value);
+                
+                if (width && height) {
+                    this.iframe.style.width = `${width}px`;
+                    this.iframe.style.height = `${height}px`;
+                    this.iframe.style.maxWidth = '100%';
+                    this.iframe.style.maxHeight = '100%';
+                    this.iframe.style.margin = '0 auto';
+                    this.iframe.style.display = 'block';
+                    
+                    this.addToHistory(`设置自定义尺寸：${width}x${height}`);
+                }
+            }
+            
+            // 刷新预览
+            refreshPreview() {
+                this.updateStatus('正在刷新...');
+                this.iframe.contentWindow.location.reload();
+                this.addToHistory('刷新预览页面');
+            }
+            
+            // 清除控制台
+            clearConsole() {
+                document.getElementById('errorContainer').innerHTML = '';
+                this.addToHistory('清除控制台错误信息');
+            }
+            
+            // 显示帮助
+            showHelp() {
+                document.getElementById('helpOverlay').style.display = 'flex';
+            }
+            
+            // 跳转到指定URL
+            navigateToUrl() {
+                const url = document.getElementById('urlInput').value.trim();
+                if (url) {
+                    this.iframe.src = url;
+                    document.getElementById('previewUrl').textContent = url;
+                    this.addToHistory(`跳转到URL: ${url}`);
+                }
+            }
+            
+            // 初始化断点调试
+            initBreakpointDebugging() {
+                // 添加断点按钮
+                const breakpointContainer = document.getElementById('breakpointContainer');
+                const addBreakpointBtn = document.createElement('button');
+                addBreakpointBtn.className = 'control-btn';
+                addBreakpointBtn.style.padding = '5px 10px';
+                addBreakpointBtn.style.fontSize = '12px';
+                addBreakpointBtn.textContent = '添加断点';
+                addBreakpointBtn.addEventListener('click', () => {
+                    this.showAddBreakpointDialog();
+                });
+                breakpointContainer.appendChild(addBreakpointBtn);
+                
+                // 调试控制按钮
+                const debugControls = document.createElement('div');
+                debugControls.style.marginTop = '10px';
+                debugControls.innerHTML = `
+                    <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                        <button id="stepOverBtn" style="padding: 3px 8px; font-size: 11px; background-color: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">F10 跳过</button>
+                        <button id="stepIntoBtn" style="padding: 3px 8px; font-size: 11px; background-color: #2196F3; color: white; border: none; border-radius: 3px; cursor: pointer;">F11 进入</button>
+                        <button id="continueBtn" style="padding: 3px 8px; font-size: 11px; background-color: #FF9800; color: white; border: none; border-radius: 3px; cursor: pointer;">F8 继续</button>
+                    </div>
+                `;
+                breakpointContainer.appendChild(debugControls);
+                
+                // 绑定调试控制按钮事件
+                document.getElementById('stepOverBtn').addEventListener('click', () => this.stepOver());
+                document.getElementById('stepIntoBtn').addEventListener('click', () => this.stepInto());
+                document.getElementById('continueBtn').addEventListener('click', () => this.continueExecution());
+                
+                this.updateBreakpointDisplay();
+            }
+            
+            // 显示添加断点对话框
+            showAddBreakpointDialog() {
+                const filename = prompt('请输入文件名:');
+                if (!filename) return;
+                
+                const line = parseInt(prompt('请输入行号:'));
+                if (isNaN(line) || line <= 0) return;
+                
+                this.addBreakpoint(filename, line);
+            }
+            
+            // 添加断点
+            addBreakpoint(filename, line) {
+                const breakpoint = {
+                    id: Date.now(),
+                    filename: filename,
+                    line: line,
+                    enabled: true
+                };
+                
+                this.breakpoints.push(breakpoint);
+                this.updateBreakpointDisplay();
+                this.addToHistory(`添加断点: ${filename}:${line}`);
+                
+                // 尝试在iframe中设置断点
+                this.setIframeBreakpoint(breakpoint);
+            }
+            
+            // 删除断点
+            removeBreakpoint(breakpointId) {
+                this.breakpoints = this.breakpoints.filter(bp => bp.id !== breakpointId);
+                this.updateBreakpointDisplay();
+                this.addToHistory(`删除断点: ${breakpointId}`);
+            }
+            
+            // 切换断点
+            toggleBreakpoint() {
+                // 这里可以实现更复杂的断点切换逻辑
+                // 例如从当前选中的代码行添加/删除断点
+                this.showAddBreakpointDialog();
+            }
+            
+            // 更新断点显示
+            updateBreakpointDisplay() {
+                const breakpointContainer = document.getElementById('breakpointContainer');
+                // 保留添加按钮和调试控制
+                const addBtn = breakpointContainer.querySelector('button.control-btn');
+                const debugControls = breakpointContainer.querySelector('div');
+                
+                breakpointContainer.innerHTML = '';
+                
+                if (addBtn) breakpointContainer.appendChild(addBtn);
+                if (debugControls) breakpointContainer.appendChild(debugControls);
+                
+                if (this.breakpoints.length === 0) {
+                    const noBreakpoints = document.createElement('div');
+                    noBreakpoints.style.padding = '10px';
+                    noBreakpoints.style.fontSize = '12px';
+                    noBreakpoints.style.color = '#a0aec0';
+                    noBreakpoints.textContent = '暂无断点';
+                    breakpointContainer.appendChild(noBreakpoints);
+                    return;
+                }
+                
+                const breakpointList = document.createElement('div');
+                breakpointList.className = 'breakpoint-list';
+                
+                this.breakpoints.forEach(breakpoint => {
+                    const breakpointItem = document.createElement('div');
+                    breakpointItem.className = 'breakpoint-item';
+                    breakpointItem.innerHTML = `
+                        <div>
+                            <div>${breakpoint.filename}:${breakpoint.line}</div>
+                            <div style="font-size: 10px; color: #a0aec0;">${breakpoint.enabled ? '已启用' : '已禁用'}</div>
+                        </div>
+                        <button class="breakpoint-remove" onclick="debugSystem.removeBreakpoint(${breakpoint.id})">×</button>
+                    `;
+                    breakpointList.appendChild(breakpointItem);
+                });
+                
+                breakpointContainer.appendChild(breakpointList);
+            }
+            
+            // 在iframe中设置断点
+            setIframeBreakpoint(breakpoint) {
+                try {
+                    const iframeWindow = this.iframe.contentWindow;
+                    // 这里可以实现更复杂的断点设置逻辑
+                    // 例如使用Chrome DevTools Protocol或其他调试API
+                    console.log('尝试在iframe中设置断点:', breakpoint);
+                } catch (error) {
+                    this.handleError(error, 'debugger', 0, 0, '无法在iframe中设置断点');
+                }
+            }
+            
+            // 单步跳过
+            stepOver() {
+                this.isDebugging = true;
+                this.currentStep++;
+                this.updateStatus(`调试中 - 单步跳过 (步骤: ${this.currentStep})`);
+                this.addToHistory('单步跳过');
+                this.updateVariables();
+            }
+            
+            // 单步进入
+            stepInto() {
+                this.isDebugging = true;
+                this.currentStep++;
+                this.updateStatus(`调试中 - 单步进入 (步骤: ${this.currentStep})`);
+                this.addToHistory('单步进入');
+                this.updateVariables();
+            }
+            
+            // 继续执行
+            continueExecution() {
+                this.isDebugging = false;
+                this.currentStep = 0;
+                this.updateStatus('执行中');
+                this.addToHistory('继续执行');
+            }
+            
+            // 处理iframe加载
+            handleIframeLoad() {
+                const startTime = performance.now();
+                
+                // 更新当前URL
+                const currentUrl = this.iframe.contentWindow.location.href;
+                document.getElementById('currentUrl').textContent = currentUrl;
+                document.getElementById('previewUrl').textContent = currentUrl;
+                document.getElementById('urlInput').value = currentUrl;
+                
+                // 计算加载时间
+                const loadTime = Math.round(performance.now() - startTime);
+                document.getElementById('loadTime').textContent = `${loadTime}ms`;
+                
+                // 更新状态
+                this.updateStatus('加载完成');
+                
+                // 添加到历史记录
+                this.addToHistory(`加载页面: ${currentUrl}`);
+                
+                // 初始化iframe内的错误处理
+                this.initIframeErrorHandling();
+                
+                // 更新性能数据
+                this.updatePerformanceData(loadTime);
+                
+                // 重新应用断点
+                this.breakpoints.forEach(breakpoint => {
+                    this.setIframeBreakpoint(breakpoint);
+                });
+            }
+            
+            // 初始化错误处理
+            initErrorHandling() {
+                // 监听全局错误
+                window.addEventListener('error', (e) => {
+                    this.handleError(e.error, e.filename, e.lineno, e.colno, e.message);
+                });
+                
+                // 监听未处理的Promise拒绝
+                window.addEventListener('unhandledrejection', (e) => {
+                    this.handleError(e.reason, 'Promise', 0, 0, e.reason.message || '未处理的Promise拒绝');
+                });
+            }
+            
+            // 初始化iframe内的错误处理
+            initIframeErrorHandling() {
+                try {
+                    const iframeWindow = this.iframe.contentWindow;
+                    
+                    // 重写iframe内的console.error
+                    const originalConsoleError = iframeWindow.console.error;
+                    iframeWindow.console.error = (...args) => {
+                        this.handleError(args[0], 'iframe', 0, 0, args.join(' '));
+                        originalConsoleError.apply(iframeWindow.console, args);
+                    };
+                    
+                    // 监听iframe内的错误
+                    iframeWindow.addEventListener('error', (e) => {
+                        this.handleError(e.error, e.filename, e.lineno, e.colno, e.message);
+                    });
+                    
+                    // 监听iframe内的未处理Promise拒绝
+                    iframeWindow.addEventListener('unhandledrejection', (e) => {
+                        this.handleError(e.reason, 'iframe-Promise', 0, 0, e.reason.message || '未处理的Promise拒绝');
+                    });
+                } catch (error) {
+                    this.handleError(error, 'debugger', 0, 0, '无法初始化iframe错误处理');
+                }
+            }
+            
+            // 处理错误
+            handleError(error, filename, lineno, colno, message) {
+                const errorElement = document.createElement('div');
+                errorElement.className = 'error-section';
+                errorElement.innerHTML = `
+                    <div class="error-title">错误信息</div>
+                    <div>文件: ${filename}</div>
+                    <div>行号: ${lineno}, 列号: ${colno}</div>
+                    <div>消息: ${message}</div>
+                    <div>堆栈: ${error.stack || '无堆栈信息'}</div>
+                `;
+                
+                document.getElementById('errorContainer').appendChild(errorElement);
+                this.updateStatus('发现错误');
+                this.addToHistory(`发现错误: ${message}`);
+            }
+            
+            // 初始化变量监控
+            initVariableMonitoring() {
+                this.monitoredVariables = [
+                    'window.config',
+                    'window.studentManager',
+                    'window.gameConfigManager',
+                    'window.storageManager',
+                    'localStorage.length'
+                ];
+                
+                // 添加变量监控界面
+                const variableContainer = document.getElementById('variableContainer');
+                
+                // 添加监控变量输入框
+                const addVariableDiv = document.createElement('div');
+                addVariableDiv.style.marginBottom = '10px';
+                addVariableDiv.innerHTML = `
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="variableInput" placeholder="输入变量名" style="flex: 1; padding: 5px; background-color: #4a5568; border: 1px solid #718096; color: white; border-radius: 3px; font-size: 12px;">
+                        <button id="addVariableBtn" style="padding: 5px 10px; background-color: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">添加</button>
+                    </div>
+                `;
+                variableContainer.appendChild(addVariableDiv);
+                
+                // 绑定添加变量事件
+                document.getElementById('addVariableBtn').addEventListener('click', () => {
+                    this.addMonitoredVariable();
+                });
+                
+                document.getElementById('variableInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addMonitoredVariable();
+                    }
+                });
+                
+                // 定期更新变量状态
+                setInterval(() => {
+                    this.updateVariables();
+                }, 1000);
+            }
+            
+            // 添加监控变量
+            addMonitoredVariable() {
+                const variableInput = document.getElementById('variableInput');
+                const variableName = variableInput.value.trim();
+                
+                if (variableName && !this.monitoredVariables.includes(variableName)) {
+                    this.monitoredVariables.push(variableName);
+                    variableInput.value = '';
+                    this.addToHistory(`添加监控变量: ${variableName}`);
+                    this.updateVariables();
+                }
+            }
+            
+            // 删除监控变量
+            removeMonitoredVariable(variableName) {
+                this.monitoredVariables = this.monitoredVariables.filter(v => v !== variableName);
+                this.addToHistory(`删除监控变量: ${variableName}`);
+                this.updateVariables();
+            }
+            
+            // 更新变量状态
+            updateVariables() {
+                try {
+                    // 尝试获取iframe内的关键变量
+                    const iframeWindow = this.iframe.contentWindow;
+                    const variables = {};
+                    
+                    this.monitoredVariables.forEach(variableName => {
+                        try {
+                            // 使用eval安全地获取变量值
+                            const value = this.getIframeVariable(iframeWindow, variableName);
+                            variables[variableName] = this.formatVariableValue(value);
+                        } catch (error) {
+                            variables[variableName] = '无法访问';
+                        }
+                    });
+                    
+                    // 更新变量显示
+                    const variableContainer = document.getElementById('variableContainer');
+                    // 保留添加变量输入框
+                    const addVariableDiv = variableContainer.querySelector('div');
+                    
+                    variableContainer.innerHTML = '';
+                    if (addVariableDiv) {
+                        variableContainer.appendChild(addVariableDiv);
+                    }
+                    
+                    const variableList = document.createElement('div');
+                    
+                    for (const [name, value] of Object.entries(variables)) {
+                        const variableElement = document.createElement('div');
+                        variableElement.className = 'variable-item';
+                        variableElement.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <span class="variable-name">${name}:</span>
+                                    <span class="variable-value">${value}</span>
+                                </div>
+                                <button onclick="debugSystem.removeMonitoredVariable('${name}')" style="background: none; border: none; color: #a0aec0; cursor: pointer; font-size: 12px;">×</button>
+                            </div>
+                        `;
+                        variableList.appendChild(variableElement);
+                    }
+                    
+                    variableContainer.appendChild(variableList);
+                } catch (error) {
+                    // 忽略跨域错误
+                }
+            }
+            
+            // 安全获取iframe变量
+            getIframeVariable(iframeWindow, variablePath) {
+                // 简单的变量路径解析
+                const pathParts = variablePath.split('.');
+                let current = iframeWindow;
+                
+                for (const part of pathParts) {
+                    if (current === undefined || current === null) {
+                        return null;
+                    }
+                    current = current[part];
+                }
+                
+                return current;
+            }
+            
+            // 格式化变量值
+            formatVariableValue(value) {
+                if (value === null) {
+                    return 'null';
+                }
+                
+                if (value === undefined) {
+                    return 'undefined';
+                }
+                
+                if (typeof value === 'object') {
+                    try {
+                        const str = JSON.stringify(value);
+                        return str.length > 50 ? str.substring(0, 50) + '...' : str;
+                    } catch {
+                        return '[object]';
+                    }
+                }
+                
+                if (typeof value === 'function') {
+                    return '[function]';
+                }
+                
+                return String(value);
+            }
+            
+            // 初始化性能监控
+            initPerformanceMonitoring() {
+                this.performanceData = {
+                    loadTime: [],
+                    memory: [],
+                    cpu: []
+                };
+                
+                // 定期更新性能数据
+                setInterval(() => {
+                    this.collectPerformanceData();
+                    this.updatePerformanceChart();
+                }, 2000);
+            }
+            
+            // 收集性能数据
+            collectPerformanceData() {
+                // 收集内存使用数据
+                if (performance.memory) {
+                    const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                    this.performanceData.memory.push(memoryMB);
+                    if (this.performanceData.memory.length > 50) {
+                        this.performanceData.memory.shift();
+                    }
+                }
+                
+                // 收集CPU使用数据（模拟）
+                const cpuUsage = Math.round(Math.random() * 50) + 10; // 模拟10-60%的CPU使用率
+                this.performanceData.cpu.push(cpuUsage);
+                if (this.performanceData.cpu.length > 50) {
+                    this.performanceData.cpu.shift();
+                }
+            }
+            
+            // 更新性能数据
+            updatePerformanceData(loadTime) {
+                this.performanceData.loadTime.push(loadTime);
+                if (this.performanceData.loadTime.length > 50) {
+                    this.performanceData.loadTime.shift();
+                }
+            }
+            
+            // 更新性能图表
+            updatePerformanceChart() {
+                const chart = document.getElementById('performanceChart');
+                chart.innerHTML = '';
+                
+                // 添加性能指标选择
+                const metricSelect = document.createElement('select');
+                metricSelect.className = 'device-select';
+                metricSelect.style.marginBottom = '10px';
+                metricSelect.innerHTML = `
+                    <option value="loadTime">页面加载时间 (ms)</option>
+                    <option value="memory">内存使用 (MB)</option>
+                    <option value="cpu">CPU使用率 (%)</option>
+                `;
+                metricSelect.addEventListener('change', (e) => {
+                    this.currentMetric = e.target.value;
+                    this.updatePerformanceChart();
+                });
+                chart.appendChild(metricSelect);
+                
+                // 性能数据展示
+                const currentMetric = this.currentMetric || 'loadTime';
+                const data = this.performanceData[currentMetric];
+                const maxValue = Math.max(...data, 100);
+                
+                // 图表容器
+                const chartContainer = document.createElement('div');
+                chartContainer.style.position = 'relative';
+                chartContainer.style.width = '100%';
+                chartContainer.style.height = '120px';
+                chartContainer.style.backgroundColor = '#4a5568';
+                chartContainer.style.borderRadius = '4px';
+                chartContainer.style.overflow = 'hidden';
+                
+                data.forEach((value, index) => {
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.style.left = `${index * 7}px`;
+                    bar.style.height = `${(value / maxValue) * 100}%`;
+                    bar.title = `${value}${currentMetric === 'loadTime' ? 'ms' : currentMetric === 'memory' ? 'MB' : '%'}`;
+                    
+                    // 根据指标设置不同颜色
+                    if (currentMetric === 'loadTime') {
+                        bar.style.backgroundColor = '#48bb78';
+                    } else if (currentMetric === 'memory') {
+                        bar.style.backgroundColor = '#2196F3';
+                    } else if (currentMetric === 'cpu') {
+                        bar.style.backgroundColor = '#FF9800';
+                    }
+                    
+                    chartContainer.appendChild(bar);
+                });
+                
+                chart.appendChild(chartContainer);
+                
+                // 性能统计信息
+                const statsDiv = document.createElement('div');
+                statsDiv.style.marginTop = '10px';
+                statsDiv.style.fontSize = '12px';
+                statsDiv.style.color = '#a0aec0';
+                statsDiv.style.display = 'flex';
+                statsDiv.style.justifyContent = 'space-between';
+                
+                const avgValue = Math.round(data.reduce((sum, val) => sum + val, 0) / data.length);
+                const maxValueActual = Math.max(...data);
+                const minValue = Math.min(...data);
+                
+                statsDiv.innerHTML = `
+                    <div>平均值: ${avgValue}${currentMetric === 'loadTime' ? 'ms' : currentMetric === 'memory' ? 'MB' : '%'}</div>
+                    <div>最大值: ${maxValueActual}${currentMetric === 'loadTime' ? 'ms' : currentMetric === 'memory' ? 'MB' : '%'}</div>
+                    <div>最小值: ${minValue}${currentMetric === 'loadTime' ? 'ms' : currentMetric === 'memory' ? 'MB' : '%'}</div>
+                `;
+                
+                chart.appendChild(statsDiv);
+            }
+            
+            // 初始化调试历史
+            initHistory() {
+                this.addToHistory('调试系统初始化完成');
+            }
+            
+            // 添加到历史记录
+            addToHistory(message) {
+                const historyItem = {
+                    id: Date.now(),
+                    message: message,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                this.debugHistory.unshift(historyItem);
+                if (this.debugHistory.length > 20) {
+                    this.debugHistory.pop();
+                }
+                
+                this.updateHistoryDisplay();
+            }
+            
+            // 更新历史记录显示
+            updateHistoryDisplay() {
+                const historyContainer = document.getElementById('historyContainer');
+                historyContainer.innerHTML = '';
+                
+                this.debugHistory.forEach(item => {
+                    const historyElement = document.createElement('div');
+                    historyElement.className = 'history-item';
+                    historyElement.innerHTML = `
+                        <div>${item.timestamp}</div>
+                        <div style="font-size: 11px; color: #a0aec0;">${item.message}</div>
+                    `;
+                    historyElement.addEventListener('click', () => {
+                        this.loadHistoryItem(item);
+                    });
+                    historyContainer.appendChild(historyElement);
+                });
+            }
+            
+            // 加载历史记录项
+            loadHistoryItem(item) {
+                // 这里可以根据历史记录项恢复到之前的状态
+                console.log('加载历史记录:', item);
+            }
+            
+            // 更新状态
+            updateStatus(status) {
+                document.getElementById('status').textContent = status;
+                document.getElementById('footerStatus').textContent = status;
+            }
+            
+            // 更新内存使用
+            updateMemoryUsage() {
+                if (performance.memory) {
+                    const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                    document.getElementById('memoryUsage').textContent = `${memoryMB}MB`;
+                }
+            }
+        }
+        
+        // 初始化调试系统
+        const debugSystem = new DebugSystem();
+        
+        // 定期更新内存使用
+        setInterval(() => {
+            debugSystem.updateMemoryUsage();
+        }, 5000);
+    </script>
+</body>
+</html>

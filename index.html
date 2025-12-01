@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智慧糟老头 - 游戏化学习</title>
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- 禁用浏览器缓存 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
 </head>
 <body>
     <div class="container">
@@ -114,12 +119,20 @@
         </div>
     </div>
 
-    <script src="lib/xlsx.full.min.js"></script>
-    <script src="js/data/studentDB.js"></script>
-    <script src="js/login.js"></script>
-    <script src="js/data/gameConfig.js"></script>
-    <script src="js/utils/storage.js"></script>
-    <script src="js/utils/scoring.js"></script>
-    <script src="js/main.js"></script>
+    
+    
+    <!-- 导入必要的脚本文件 -->
+    <script src="lib/xlsx.full.min.js?v=1.0.0"></script>
+    <script src="config.js?v=1.0.0"></script>
+    <script src="components/utils/Storage.js?v=1.0.0"></script>
+    <script src="components/utils/Scoring.js?v=1.0.0"></script>
+    <script src="components/utils/Validator.js?v=1.0.0"></script>
+    <script src="components/data/StudentManager.js?v=1.0.0"></script>
+    <script src="components/data/GameConfig.js?v=1.0.0"></script>
+    <script src="components/data/DataImporter.js?v=1.0.0"></script>
+    <script src="components/login/LoginManager.js?v=1.0.0"></script>
+    <script src="components/games/GameSelector.js?v=1.0.0"></script>
+    <script src="router.js?v=1.0.0"></script>
+    <script src="app.js?v=1.0.0"></script>
 </body>
 </html>

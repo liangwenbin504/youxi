@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>控制系统功能测试</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #4CAF50;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #2196F3;
+            margin-top: 40px;
+            border-left: 4px solid #2196F3;
+            padding-left: 15px;
+        }
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        .test-title {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .test-steps {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        .test-steps ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        .expected-result {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #4CAF50;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .warning {
+            color: #FF9800;
+            font-weight: bold;
+        }
+        .danger {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .navigation-flow {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .navigation-flow ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .navigation-flow li {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #2196F3;
+            position: relative;
+        }
+        .navigation-flow li::before {
+            content: '→';
+            position: absolute;
+            right: 15px;
+            color: #2196F3;
+        }
+        .navigation-flow li:last-child::before {
+            content: '';
+        }
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #2196F3;
+        }
+        .btn-secondary:hover {
+            background-color: #1976D2;
+        }
+        .btn-danger {
+            background-color: #f44336;
+        }
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+        .test-controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .result-display {
+            min-height: 50px;
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 6px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>控制系统功能测试</h1>
+    
+    <div class="test-controls">
+        <button class="btn" onclick="resetTest()">重置测试状态</button>
+        <button class="btn btn-secondary" onclick="window.location.href='login.html'">前往登录页面</button>
+        <button class="btn btn-danger" onclick="clearLocalStorage()">清除本地存储</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>页面导航测试</h2>
+        
+        <div class="test-item">
+            <div class="test-title">测试1: index.html 重定向功能</div>
+            <div class="test-steps">
+                <ol>
+                    <li>直接访问 index.html</li>
+                    <li>观察是否自动重定向到 login.html</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 访问 index.html 时，应立即重定向到 login.html
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">测试2: 控制登录选项跳转</div>
+            <div class="test-steps">
+                <ol>
+                    <li>在 login.html 页面中，点击【控制登录】选项卡</li>
+                    <li>观察是否跳转到 control.html 页面</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 点击【控制登录】后，应直接跳转到 control.html 页面
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">测试3: 控制页面返回登录功能</div>
+            <div class="test-steps">
+                <ol>
+                    <li>在 control.html 页面中，点击【返回登录页面】链接</li>
+                    <li>观察是否返回 login.html 页面</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 点击【返回登录页面】链接后，应返回 login.html 页面
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Control.html 功能测试</h2>
+        
+        <div class="test-item">
+            <div class="test-title">测试4: 输入框显示规则</div>
+            <div class="test-steps">
+                <ol>
+                    <li>访问 control.html 页面</li>
+                    <li>验证用户名输入框是否为明文显示</li>
+                    <li>验证密码输入框是否使用密码掩码显示</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 用户名输入框应明文显示内容，密码输入框应使用密码掩码隐藏内容
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">测试5: 上传按钮显示规则</div>
+            <div class="test-steps">
+                <ol>
+                    <li>在 control.html 页面中，验证初始状态下上传按钮是否隐藏</li>
+                    <li>仅在用户名输入框中输入内容，验证上传按钮是否仍然隐藏</li>
+                    <li>仅在密码输入框中输入内容，验证上传按钮是否仍然隐藏</li>
+                    <li>在两个输入框中都输入内容，验证上传按钮是否显示</li>
+                    <li>清空任一输入框，验证上传按钮是否隐藏</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 只有当用户名和密码输入框都有内容时，上传按钮才显示；任一输入框为空时，上传按钮保持隐藏
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">测试6: 文件上传功能</div>
+            <div class="test-steps">
+                <ol>
+                    <li>在 control.html 页面中，在用户名和密码输入框中输入内容</li>
+                    <li>点击显示的上传按钮</li>
+                    <li>选择一个有效的Excel文件(.xlsx或.xls)</li>
+                    <li>验证是否显示文件名称和成功消息</li>
+                    <li>尝试选择非Excel文件，验证是否显示错误消息</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 系统应接受.xlsx和.xls格式文件，拒绝其他格式文件，并给出相应提示
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">测试7: 登录功能</div>
+            <div class="test-steps">
+                <ol>
+                    <li>在 control.html 页面中，输入用户名和密码</li>
+                    <li>点击登录按钮</li>
+                    <li>观察是否显示成功消息并尝试跳转到 index.html</li>
+                </ol>
+            </div>
+            <div class="expected-result">
+                <strong>预期结果：</strong> 登录成功后应显示成功消息并尝试跳转到 index.html
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>导航流程图</h2>
+        <div class="navigation-flow">
+            <ul>
+                <li>用户访问 → index.html</li>
+                <li>自动重定向 → login.html (主界面)</li>
+                <li>选择【控制登录】→ control.html</li>
+                <li>输入凭证登录 → 尝试跳转至 index.html</li>
+                <li>在 control.html 点击【返回登录】→ login.html</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试结果</h2>
+        <div class="result-display" id="testResult">
+            测试结果将显示在这里...
+        </div>
+    </div>
+
+    <script>
+        // 记录测试结果
+        function logResult(message) {
+            const resultDisplay = document.getElementById('testResult');
+            resultDisplay.textContent += '\n' + new Date().toLocaleTimeString() + ': ' + message;
+            resultDisplay.scrollTop = resultDisplay.scrollHeight;
+        }
+        
+        // 重置测试状态
+        function resetTest() {
+            document.getElementById('testResult').textContent = '测试已重置。请开始测试各个功能...';
+            logResult('测试状态已重置');
+        }
+        
+        // 清除本地存储
+        function clearLocalStorage() {
+            try {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('lastLoginTime');
+                localStorage.removeItem('loginStatus');
+                localStorage.removeItem('lastActivityTime');
+                logResult('本地存储已清除');
+            } catch (error) {
+                logResult('错误：无法清除本地存储 - ' + error.message);
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            logResult('测试页面已加载，请按照测试步骤进行功能验证');
+            
+            // 检测当前页面
+            const currentPage = window.location.pathname.split('/').pop();
+            if (currentPage === 'index.html') {
+                logResult('警告：index.html 应该重定向到 login.html');
+            }
+        });
+        
+        // 监听页面跳转
+        window.addEventListener('beforeunload', function() {
+            logResult('正在离开当前页面...');
+        });
+    </script>
+</body>
+</html>

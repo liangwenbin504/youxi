@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>测量小能手 - 长度单位学习游戏</title>
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .game-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .game-description {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .game-levels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .level-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.5);
+        }
+        .level-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .level-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        .level-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .level-name {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .level-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .game-stage {
+            display: none;
+        }
+        .stage-header {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .stage-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .stage-task {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .measurement-area {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        .object-to-measure {
+            margin: 30px 0;
+            position: relative;
+        }
+        .ruler {
+            width: 100%;
+            height: 50px;
+            background: white;
+            border: 2px solid #333;
+            position: relative;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        .ruler::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, transparent 90%, #333 90%, #333 91%, transparent 91%, transparent 100%);
+            background-size: 10px 100%;
+        }
+        .ruler::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, transparent 45%, #333 45%, #333 55%, transparent 55%, transparent 100%);
+            background-size: 50px 100%;
+        }
+        .measurement-line {
+            position: absolute;
+            top: -10px;
+            bottom: -10px;
+            width: 2px;
+            background: red;
+            display: none;
+        }
+        .measurement-line.show {
+            display: block;
+        }
+        .input-area {
+            margin: 20px 0;
+        }
+        .input-label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .measurement-input {
+            width: 100px;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .unit-selector {
+            padding: 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 5px;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            display: none;
+        }
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.3);
+            display: block;
+        }
+        .feedback.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            display: block;
+        }
+        .game-over {
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        .game-over.show {
+            display: block;
+        }
+        .game-over-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        .game-over-score {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        .game-over-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 游戏标题 -->
+        <div class="game-header">
+            <h1 class="game-title">测量小能手</h1>
+            <p class="game-description">学习长度单位，掌握测量技巧</p>
+        </div>
+
+        <!-- 游戏统计 -->
+        <div class="game-stats">
+            <div class="stat-item">
+                <div class="stat-label">总分</div>
+                <div class="stat-value" id="totalScore">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">当前关卡</div>
+                <div class="stat-value" id="currentLevel">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">当前任务</div>
+                <div class="stat-value" id="currentTask">1/5</div>
+            </div>
+        </div>
+
+        <!-- 关卡选择 -->
+        <div class="game-levels" id="levelSelection">
+            <div class="level-card" data-level="1">
+                <div class="level-number">1</div>
+                <div class="level-name">认识厘米</div>
+                <div class="level-desc">学习使用厘米测量短物体</div>
+            </div>
+            <div class="level-card locked" data-level="2">
+                <div class="level-number">2</div>
+                <div class="level-name">认识米</div>
+                <div class="level-desc">学习使用米测量长物体</div>
+            </div>
+            <div class="level-card locked" data-level="3">
+                <div class="level-number">3</div>
+                <div class="level-name">厘米和米的换算</div>
+                <div class="level-desc">掌握1米=100厘米</div>
+            </div>
+        </div>
+
+        <!-- 游戏关卡 -->
+        <div class="game-stage" id="stage1">
+            <div class="stage-header">
+                <h2 class="stage-title">关卡1：认识厘米</h2>
+                <p class="stage-task" id="stage1Task">请测量铅笔的长度</p>
+            </div>
+            <div class="measurement-area">
+                <div class="object-to-measure" id="object1">
+                    <div style="width: 150px; height: 10px; background: #333; margin: 0 auto;"></div>
+                </div>
+                <div class="ruler" id="ruler1"></div>
+                <div class="measurement-line" id="measurementLine1"></div>
+            </div>
+            <div class="input-area">
+                <label class="input-label">请输入测量结果：</label>
+                <div class="input-group">
+                    <input type="number" class="measurement-input" id="measurementInput1" placeholder="输入长度">
+                    <select class="unit-selector" id="unitSelector1">
+                        <option value="cm">厘米</option>
+                        <option value="m">米</option>
+                    </select>
+                    <button class="btn btn-primary" id="submitBtn1">确认</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedback1"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="prevBtn1">上一题</button>
+                <button class="btn btn-primary" id="nextBtn1">下一题</button>
+            </div>
+        </div>
+
+        <div class="game-stage" id="stage2">
+            <div class="stage-header">
+                <h2 class="stage-title">关卡2：认识米</h2>
+                <p class="stage-task" id="stage2Task">请测量桌子的长度</p>
+            </div>
+            <div class="measurement-area">
+                <div class="object-to-measure" id="object2">
+                    <div style="width: 800px; height: 20px; background: #666; margin: 0 auto;"></div>
+                </div>
+                <div class="ruler" id="ruler2"></div>
+                <div class="measurement-line" id="measurementLine2"></div>
+            </div>
+            <div class="input-area">
+                <label class="input-label">请输入测量结果：</label>
+                <div class="input-group">
+                    <input type="number" class="measurement-input" id="measurementInput2" placeholder="输入长度">
+                    <select class="unit-selector" id="unitSelector2">
+                        <option value="cm">厘米</option>
+                        <option value="m">米</option>
+                    </select>
+                    <button class="btn btn-primary" id="submitBtn2">确认</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedback2"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="prevBtn2">上一题</button>
+                <button class="btn btn-primary" id="nextBtn2">下一题</button>
+            </div>
+        </div>
+
+        <div class="game-stage" id="stage3">
+            <div class="stage-header">
+                <h2 class="stage-title">关卡3：厘米和米的换算</h2>
+                <p class="stage-task" id="stage3Task">请将150厘米转换为米</p>
+            </div>
+            <div class="measurement-area">
+                <div style="font-size: 2rem; margin: 30px 0;">150 厘米 = ? 米</div>
+            </div>
+            <div class="input-area">
+                <label class="input-label">请输入换算结果：</label>
+                <div class="input-group">
+                    <input type="number" class="measurement-input" id="measurementInput3" placeholder="输入结果">
+                    <select class="unit-selector" id="unitSelector3">
+                        <option value="m">米</option>
+                        <option value="cm">厘米</option>
+                    </select>
+                    <button class="btn btn-primary" id="submitBtn3">确认</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedback3"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="prevBtn3">上一题</button>
+                <button class="btn btn-primary" id="nextBtn3">下一题</button>
+            </div>
+        </div>
+
+        <!-- 游戏结束 -->
+        <div class="game-over" id="gameOver">
+            <h2 class="game-over-title">恭喜通关！</h2>
+            <p class="game-over-score">你的总得分：<span id="finalScore">0</span>分</p>
+            <p class="game-over-message" id="gameOverMessage">你已经掌握了长度单位的知识！</p>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="restartBtn">重新开始</button>
+                <button class="btn btn-primary" id="backToLevelsBtn">返回关卡选择</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            totalScore: 0,
+            currentLevel: 1,
+            currentTask: 1,
+            levels: {
+                1: {
+                    tasks: [
+                        { object: "铅笔", length: 15, unit: "cm", task: "请测量铅笔的长度" },
+                        { object: "橡皮", length: 5, unit: "cm", task: "请测量橡皮的长度" },
+                        { object: "尺子", length: 20, unit: "cm", task: "请测量尺子的长度" },
+                        { object: "书签", length: 12, unit: "cm", task: "请测量书签的长度" },
+                        { object: "硬币", length: 2, unit: "cm", task: "请测量硬币的直径" }
+                    ],
+                    score: 0
+                },
+                2: {
+                    tasks: [
+                        { object: "桌子", length: 1.2, unit: "m", task: "请测量桌子的长度" },
+                        { object: "椅子", length: 0.8, unit: "m", task: "请测量椅子的高度" },
+                        { object: "黑板", length: 3, unit: "m", task: "请测量黑板的长度" },
+                        { object: "门", length: 2, unit: "m", task: "请测量门的高度" },
+                        { object: "窗户", length: 1.5, unit: "m", task: "请测量窗户的宽度" }
+                    ],
+                    score: 0
+                },
+                3: {
+                    tasks: [
+                        { convertFrom: "150厘米", convertTo: "1.5米", task: "请将150厘米转换为米" },
+                        { convertFrom: "2米", convertTo: "200厘米", task: "请将2米转换为厘米" },
+                        { convertFrom: "80厘米", convertTo: "0.8米", task: "请将80厘米转换为米" },
+                        { convertFrom: "3.5米", convertTo: "350厘米", task: "请将3.5米转换为厘米" },
+                        { convertFrom: "120厘米", convertTo: "1.2米", task: "请将120厘米转换为米" }
+                    ],
+                    score: 0
+                }
+            }
+        };
+
+        // 初始化游戏
+        function initGame() {
+            updateStats();
+            bindEvents();
+        }
+
+        // 更新游戏统计
+        function updateStats() {
+            document.getElementById('totalScore').textContent = gameData.totalScore;
+            document.getElementById('currentLevel').textContent = gameData.currentLevel;
+            document.getElementById('currentTask').textContent = `${gameData.currentTask}/5`;
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 关卡选择事件
+            document.querySelectorAll('.level-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const level = parseInt(card.dataset.level);
+                    if (!card.classList.contains('locked')) {
+                        startLevel(level);
+                    }
+                });
+            });
+
+            // 关卡1事件
+            document.getElementById('submitBtn1').addEventListener('click', () => {
+                checkAnswer(1);
+            });
+            document.getElementById('prevBtn1').addEventListener('click', () => {
+                prevTask(1);
+            });
+            document.getElementById('nextBtn1').addEventListener('click', () => {
+                nextTask(1);
+            });
+
+            // 关卡2事件
+            document.getElementById('submitBtn2').addEventListener('click', () => {
+                checkAnswer(2);
+            });
+            document.getElementById('prevBtn2').addEventListener('click', () => {
+                prevTask(2);
+            });
+            document.getElementById('nextBtn2').addEventListener('click', () => {
+                nextTask(2);
+            });
+
+            // 关卡3事件
+            document.getElementById('submitBtn3').addEventListener('click', () => {
+                checkAnswer(3);
+            });
+            document.getElementById('prevBtn3').addEventListener('click', () => {
+                prevTask(3);
+            });
+            document.getElementById('nextBtn3').addEventListener('click', () => {
+                nextTask(3);
+            });
+
+            // 游戏结束事件
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                restartGame();
+            });
+            document.getElementById('backToLevelsBtn').addEventListener('click', () => {
+                backToLevels();
+            });
+        }
+
+        // 开始关卡
+        function startLevel(level) {
+            gameData.currentLevel = level;
+            gameData.currentTask = 1;
+            updateStats();
+            
+            // 隐藏所有关卡选择和游戏阶段
+            document.getElementById('levelSelection').style.display = 'none';
+            document.querySelectorAll('.game-stage').forEach(stage => {
+                stage.style.display = 'none';
+            });
+            document.getElementById('gameOver').classList.remove('show');
+            
+            // 显示当前关卡
+            document.getElementById(`stage${level}`).style.display = 'block';
+            updateTask(level);
+        }
+
+        // 更新任务
+        function updateTask(level) {
+            const task = gameData.levels[level].tasks[gameData.currentTask - 1];
+            document.getElementById(`stage${level}Task`).textContent = task.task;
+            
+            // 更新测量物体
+            if (level === 1 || level === 2) {
+                const objectElement = document.getElementById(`object${level}`);
+                objectElement.innerHTML = '';
+                const objectDiv = document.createElement('div');
+                objectDiv.style.width = `${task.length * 10}px`;
+                objectDiv.style.height = level === 1 ? '10px' : '20px';
+                objectDiv.style.background = level === 1 ? '#333' : '#666';
+                objectDiv.style.margin = '0 auto';
+                objectElement.appendChild(objectDiv);
+            }
+        }
+
+        // 检查答案
+        function checkAnswer(level) {
+            const task = gameData.levels[level].tasks[gameData.currentTask - 1];
+            const input = document.getElementById(`measurementInput${level}`).value;
+            const unit = document.getElementById(`unitSelector${level}`).value;
+            const feedback = document.getElementById(`feedback${level}`);
+            
+            let isCorrect = false;
+            
+            if (level === 3) {
+                // 换算题
+                const convertFrom = task.convertFrom;
+                const convertTo = task.convertTo;
+                const userAnswer = `${input}${unit}`;
+                isCorrect = userAnswer === convertTo;
+            } else {
+                // 测量题
+                const userLength = parseFloat(input);
+                isCorrect = userLength === task.length && unit === task.unit;
+            }
+            
+            if (isCorrect) {
+                feedback.textContent = '回答正确！加10分';
+                feedback.className = 'feedback correct';
+                gameData.totalScore += 10;
+                gameData.levels[level].score += 10;
+            } else {
+                feedback.textContent = `回答错误！正确答案是${task.length}${task.unit}，扣5分`;
+                feedback.className = 'feedback incorrect';
+                gameData.totalScore = Math.max(0, gameData.totalScore - 5);
+            }
+            
+            updateStats();
+        }
+
+        // 上一题
+        function prevTask(level) {
+            if (gameData.currentTask > 1) {
+                gameData.currentTask--;
+                updateStats();
+                updateTask(level);
+                document.getElementById(`feedback${level}`).className = 'feedback';
+                document.getElementById(`measurementInput${level}`).value = '';
+            }
+        }
+
+        // 下一题
+        function nextTask(level) {
+            if (gameData.currentTask < 5) {
+                gameData.currentTask++;
+                updateStats();
+                updateTask(level);
+                document.getElementById(`feedback${level}`).className = 'feedback';
+                document.getElementById(`measurementInput${level}`).value = '';
+            } else {
+                // 关卡完成
+                completeLevel(level);
+            }
+        }
+
+        // 完成关卡
+        function completeLevel(level) {
+            // 检查是否通关
+            if (gameData.levels[level].score >= 40) {
+                // 解锁下一关
+                if (level < 3) {
+                    document.querySelector(`[data-level="${level + 1}"]`).classList.remove('locked');
+                }
+                
+                // 显示游戏结束
+                document.getElementById(`stage${level}`).style.display = 'none';
+                document.getElementById('finalScore').textContent = gameData.totalScore;
+                
+                let message = '';
+                if (gameData.totalScore === 150) {
+                    message = '太棒了！你获得了满分！';
+                } else if (gameData.totalScore >= 120) {
+                    message = '优秀！你已经熟练掌握了长度单位的知识！';
+                } else if (gameData.totalScore >= 90) {
+                    message = '良好！继续加油！';
+                } else {
+                    message = '不错！再练习一下会更棒！';
+                }
+                
+                document.getElementById('gameOverMessage').textContent = message;
+                document.getElementById('gameOver').classList.add('show');
+            } else {
+                // 提示重新练习
+                alert('得分不足40分，请重新练习！');
+                gameData.currentTask = 1;
+                updateStats();
+                updateTask(level);
+            }
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            gameData.totalScore = 0;
+            gameData.currentLevel = 1;
+            gameData.currentTask = 1;
+            
+            // 重置关卡分数
+            for (let i = 1; i <= 3; i++) {
+                gameData.levels[i].score = 0;
+            }
+            
+            // 重置输入和反馈
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`measurementInput${i}`).value = '';
+                document.getElementById(`feedback${i}`).className = 'feedback';
+            }
+            
+            // 隐藏游戏结束，显示关卡选择
+            document.getElementById('gameOver').classList.remove('show');
+            document.getElementById('levelSelection').style.display = 'block';
+            
+            updateStats();
+        }
+
+        // 返回关卡选择
+        function backToLevels() {
+            // 隐藏游戏结束和所有关卡
+            document.getElementById('gameOver').classList.remove('show');
+            document.querySelectorAll('.game-stage').forEach(stage => {
+                stage.style.display = 'none';
+            });
+            
+            // 显示关卡选择
+            document.getElementById('levelSelection').style.display = 'block';
+        }
+
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>文言文二则·国学闯关大挑战</title>
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/howler@2.2.3/dist/howler.min.js" defer></script>
+    <style>
+        .grassland-bg {
+            background-image: url('https://i.imgur.com/7WZ3QPN.png'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .mongol-tent {
+            width: 100px;
+            height: 80px;
+            background: linear-gradient(135deg, #d4a066 0%, #b8860b 100%);
+            border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            text-shadow: 1px 1px 2px #000;
+        }
+        
+        @media (max-width: 768px) {
+            .mongol-tent {
+                width: 80px;
+                height: 65px;
+                font-size: 16px;
+            }
+        }
+        .mongol-tent::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 20px;
+            width: 80px;
+            height: 20px;
+            background: #a07842;
+            border-radius: 0 0 5px 5px;
+        }
+        .mongol-tent:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+        .river {
+            height: 80px;
+            background: linear-gradient(90deg, #87ceeb 0%, #4682b4 100%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .river::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 40px;
+            height: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: wave 3s infinite linear;
+        }
+        .river::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 60px;
+            width: 60px;
+            height: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: wave 4s infinite linear;
+        }
+        @keyframes wave {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(800px); }
+        }
+        .sheep {
+            width: 45px;
+            height: 35px;
+            background: white;
+            border-radius: 50% 50% 30% 30%;
+            position: relative;
+            cursor: pointer;
+            animation: sheep-move 8s infinite linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+            z-index: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .sheep {
+                width: 40px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            @keyframes sheep-move {
+                0% { transform: translateX(0); }
+                50% { transform: translateX(150px); }
+                100% { transform: translateX(0); }
+            }
+        }
+        .sheep::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: -10px;
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+            z-index: -1;
+        }
+        .sheep::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -5px;
+            width: 5px;
+            height: 5px;
+            background: black;
+            border-radius: 50%;
+            z-index: -1;
+        }
+        @keyframes sheep-move {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(300px); }
+            100% { transform: translateX(0); }
+        }
+        .hada {
+            width: 110px;
+            height: 40px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+            border-radius: 5px;
+            cursor: grab;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 40px;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .hada {
+                width: 120px;
+                height: 48px;
+                line-height: 48px;
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+        }
+        .hada:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        .badge {
+            width: 80px;
+            height: 80px;
+            background: gold;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #8b4513;
+            box-shadow: 0 0 15px rgba(255,215,0,0.7);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.5s ease;
+            z-index: 100;
+        }
+        .badge.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        @media (max-width: 768px) {
+            .badge {
+                width: 90px;
+                height: 90px;
+                font-size: 16px;
+            }
+        }
+        .level-container {
+            display: none;
+            min-height: 80vh;
+            padding: 1.5rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+        
+        @media (max-width: 768px) {
+            .level-container {
+                padding: 1rem;
+            }
+        }
+        .level-container.active {
+            display: block;
+        }
+        .drop-target {
+            border: 2px dashed white;
+            padding: 0.5rem;
+            border-radius: 8px;
+            min-height: 30px;
+            display: inline-block;
+            margin: 0 0.5rem;
+            min-width: 40px;
+            text-align: center;
+        }
+        .drop-target.highlight {
+            background: rgba(255,255,255,0.2);
+        }
+        .leaf {
+            transition: all 0.3s ease;
+        }
+        .leaf:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+        .telescope {
+            transition: all 0.3s ease;
+        }
+        .telescope:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+        /* 可拖动序号样式（保留，其他功能可能复用） */
+        .word-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffd700, #ffA500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b4513;
+            font-weight: bold;
+            cursor: grab;
+            margin: 0 8px;
+            font-size: 18px;
+        }
+        
+        @media (max-width: 768px) {
+            .word-number {
+                width: 56px;
+                height: 56px;
+                font-size: 20px;
+                margin: 0 10px 10px 0;
+            }
+        }
+        .word-number:active {
+            cursor: grabbing;
+        }
+        /* 输入框样式 */
+        .word-input {
+            width: 50px;
+            height: 40px;
+            text-align: center;
+            border-radius: 5px;
+            border: none;
+            margin: 0 3px;
+            color: red;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .word-input {
+                width: 60px;
+                height: 48px;
+                margin: 0 4px;
+                font-size: 20px;
+            }
+        }
+        /* 特征选择项样式 - 改为橙黄色选中态 */
+        .feature-option {
+            transition: all 0.2s ease;
+            padding: 0.75rem 1.25rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+        .feature-option.selected {
+            background: rgba(255, 165, 0, 0.5) !important;
+            border: 2px solid #ff9500 !important;
+        }
+        /* 敬酒场景选项样式优化 */
+        .toast-option {
+            transition: all 0.2s ease;
+            padding: 0.75rem 1.25rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+        .toast-option.selected {
+            background: rgba(144, 238, 144, 0.5) !important;
+            border: 2px solid #90ee90;
+        }
+        /* 导图选择项样式 - 改为橙黄色选中态 */
+        .map-option {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0 0.5rem 0.75rem 0;
+            display: inline-block;
+            min-height: 50px;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .map-option, .feature-option, .toast-option {
+                min-height: 56px;
+                font-size: 16px;
+                padding: 1rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+        .map-option.selected {
+            background: rgba(255, 165, 0, 0.5) !important;
+            border: 2px solid #ff9500 !important;
+        }
+        /* 评价面板样式 */
+        .score-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 5px solid gold;
+            text-align: center;
+            z-index: 200;
+            min-width: 80%;
+            max-width: 90%;
+        }
+        
+        @media (max-width: 768px) {
+            .score-panel {
+                padding: 1.5rem;
+                margin: 10px;
+                width: calc(100% - 20px);
+            }
+        }
+        .score-panel.show {
+            display: block;
+        }
+        /* 全局响应式样式 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            h2 {
+                font-size: 1.3rem !important;
+            }
+            
+            h3 {
+                font-size: 1.1rem !important;
+            }
+            
+            p {
+                font-size: 0.9rem;
+                line-height: 1.5;
+            }
+            
+            /* 确保输入框在手机上有足够的点击区域 */
+            input[type="text"], textarea {
+                min-height: 44px;
+                font-size: 16px;
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            /* 确保所有按钮在手机上有足够的点击区域 */
+            button {
+                min-height: 44px;
+                min-width: 44px;
+                font-size: 16px;
+                padding: 10px 16px;
+            }
+            
+            /* 优化表格在手机上的显示 */
+            table {
+                font-size: 0.8rem;
+                width: 100%;
+                overflow-x: auto;
+                display: block;
+            }
+            
+            /* 调整关卡导航在手机上的显示 */
+            nav {
+                padding: 0.5rem;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            .level-nav {
+                font-size: 0.8rem;
+                padding: 0.5rem;
+                white-space: nowrap;
+                display: inline-block;
+            }
+        }
+        
+        /* 针对小屏幕手机的额外优化 */
+        @media (max-width: 480px) {
+            .river {
+                height: 60px;
+            }
+            
+            .level-container {
+                padding: 0.75rem;
+            }
+            
+            h1 {
+                font-size: 1.3rem !important;
+            }
+            
+            h2 {
+                font-size: 1.1rem !important;
+            }
+            
+            button {
+                font-size: 15px;
+                padding: 8px 12px;
+            }
+            
+            /* 确保提交按钮在小屏幕上全屏显示 */
+            #submit-text, #check-understanding, #preview-text {
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            /* 优化拖拽元素在小屏幕上的显示 */
+            .hada-container {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* 防止触摸时的高亮效果 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 原文注释区域样式 */
+        .text-orange-300 {
+            color: #fdba74;
+        }
+        .text-yellow-300 {
+            color: #fde047;
+        }
+    </style>
+</head>
+<body class="grassland-bg font-sans overflow-x-hidden">
+    <header class="bg-black/50 text-white py-4 px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        <h1 class="text-2xl md:text-3xl font-bold text-center md:text-left">文言文二则·国学闯关大挑战</h1>
+        <div class="flex gap-2">
+            <button id="start-btn" class="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition">开始闯关</button>
+            <button id="sound-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">播放古乐</button>
+        </div>
+    </header>
+    <nav class="bg-black/40 text-white py-2 px-6 flex overflow-x-auto gap-2">
+        <button class="level-nav px-3 py-1 rounded-md hover:bg-white/20 transition whitespace-nowrap" data-level="1">关卡1：字词基础关</button>
+        <button class="level-nav px-3 py-1 rounded-md hover:bg-white/20 transition whitespace-nowrap" data-level="2">关卡2：文意理解关</button>
+        <button class="level-nav px-3 py-1 rounded-md hover:bg-white/20 transition whitespace-nowrap" data-level="3">关卡3：对比阅读关</button>
+        <button class="level-nav px-3 py-1 rounded-md hover:bg-white/20 transition whitespace-nowrap" data-level="4">关卡4：拓展运用关</button>
+    </nav>
+
+    <!-- 关卡1：字词基础关 -->
+    <div id="level-1" class="level-container">
+        <h2 class="text-2xl mb-6 text-center">关卡1：字词基础关 <span class="text-sm">(共30分)</span></h2>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">1. 读音辨析 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">点击读音错误的小羊（可多选）：</p>
+                <div class="flex flex-wrap gap-6 mt-6">
+                    <div class="sheep-container flex flex-col items-center">
+                        <div class="sheep" data-correct="true" data-option="A">A</div>
+                        <p class="mt-2">A. 绝弦(xián)</p>
+                    </div>
+                    <div class="sheep-container flex flex-col items-center">
+                        <div class="sheep" data-correct="false" data-option="B">B</div>
+                        <p class="mt-2">B. 曝晒(bào)</p>
+                    </div>
+                    <div class="sheep-container flex flex-col items-center">
+                        <div class="sheep" data-correct="true" data-option="C">C</div>
+                        <p class="mt-2">C. 谬矣(miù)</p>
+                    </div>
+                    <div class="sheep-container flex flex-col items-center">
+                        <div class="sheep" data-correct="false" data-option="D">D</div>
+                        <p class="mt-2">D. 搐入(chù)</p>
+                    </div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-pronunciation">检查答案</button>
+                <p id="pronunciation-result" class="mt-4 font-bold"></p>
+            </div>
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">2. 字形选择 <span class="text-sm">(10分)</span></h3>
+                <div class="grid grid-cols-1 gap-6 mt-4">
+                    <div class="flex flex-col items-center">
+                        <p class="mb-3">伯牙破琴[绝 决]弦</p>
+                        <div class="flex gap-6">
+                            <div class="mongol-tent" data-char="绝" data-correct="true">绝</div>
+                            <div class="mongol-tent" data-char="决" data-correct="false">决</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <p class="mb-3">[掉 调]尾而斗</p>
+                        <div class="flex gap-6">
+                            <div class="mongol-tent" data-char="掉" data-correct="true">掉</div>
+                            <div class="mongol-tent" data-char="调" data-correct="false">调</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-character">检查答案</button>
+                <p id="character-result" class="mt-4 font-bold"></p>
+            </div>
+            <div class="bg-black/40 p-6 rounded-xl md:col-span-2">
+                <h3 class="text-xl mb-4">3. 字义匹配 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">将“绝”字的不同解释拖拽到对应句子后：</p>
+                <div class="flex flex-wrap gap-3 items-center mb-6">
+                    <p class="mr-4">1. 伯牙绝弦（<span class="drop-target" data-index="1">点击选择...</span>）</p>
+                    <p class="mr-4">2. 美妙绝伦（<span class="drop-target" data-index="2">点击选择...</span>）</p>
+                    <p class="mr-4">3. 斩尽杀绝（<span class="drop-target" data-index="3">点击选择...</span>）</p>
+                    <p>4. 绝不允许（<span class="drop-target" data-index="4">点击选择...</span>）</p>
+                </div>
+                <div class="mt-6 flex flex-wrap gap-3" id="hada-container">
+                    <div class="hada" data-value="1">① 断</div>
+                    <div class="hada" data-value="2">② 独一无二的</div>
+                    <div class="hada" data-value="3">③ 尽，穷尽</div>
+                    <div class="hada" data-value="4">④ 一定，无论如何</div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-meaning">检查答案</button>
+                <p id="meaning-result" class="mt-4 font-bold"></p>
+            </div>
+        </div>
+        <div class="text-center mt-8">
+            <button class="bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition" id="next-level-1">进入下一关</button>
+        </div>
+    </div>
+
+    <!-- 关卡2：文意理解关 -->
+    <div id="level-2" class="level-container">
+        <h2 class="text-2xl mb-6 text-center">关卡2：文意理解关 <span class="text-sm">(共20分)</span></h2>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">1. 节奏划分 <span class="text-sm">(10分)</span></h3>
+                <div class="river mb-6"></div>
+                <p class="mb-4">句子：方鼓琴而志在太山</p>
+                <p class="mb-4">正确的朗读节奏是？（点击下方望远镜选择）</p>
+                <div class="flex flex-wrap gap-4 mt-6">
+                    <div class="w-28 h-28 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm cursor-pointer telescope" data-role="A">A. 方鼓琴/而志/在太山</div>
+                    <div class="w-28 h-28 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm cursor-pointer telescope" data-role="B">B. 方/鼓琴而志/在太山</div>
+                    <div class="w-28 h-28 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm cursor-pointer telescope" data-role="C">C. 方鼓琴而/志在/太山</div>
+                </div>
+                <p id="rhythm-result" class="mt-6 font-bold"></p>
+            </div>
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">2. 人物关系 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">下列哪项不适合形容伯牙与锺子期的关系？（点击选择）</p>
+                <div class="flex flex-wrap gap-3 mt-2" id="relationship-options">
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="知音相惜">知音相惜</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="志趣相投">志趣相投</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="心有灵犀">心有灵犀</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="知恩图报">知恩图报</div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-relationship">检查答案</button>
+                <p id="relationship-result" class="mt-4 font-bold"></p>
+            </div>
+        </div>
+        <div class="text-center mt-8">
+            <button class="bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition" id="next-level-2">进入下一关</button>
+        </div>
+    </div>
+
+    <!-- 关卡3：对比阅读关（核心修改：作者观点改为多项选择+干扰题，新增原文注释） -->
+    <div id="level-3" class="level-container">
+        <h2 class="text-2xl mb-6 text-center">关卡3：对比阅读关 <span class="text-sm">(共30分)</span></h2>
+        
+        <!-- 新增：原文与注释区域 -->
+        <div class="bg-black/40 p-6 rounded-xl mb-8 max-w-6xl mx-auto">
+            <h3 class="text-xl mb-4 text-orange-300">原文呈现</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <h4 class="text-lg mb-2 text-yellow-300">《书戴嵩画牛》</h4>
+                    <p class="leading-relaxed mb-2">蜀中有杜处士，好书画，所宝以百数。有戴嵩《牛》一轴，尤所爱，锦囊玉轴，常以自随。</p>
+                    <p class="leading-relaxed mb-2">一日曝书画，有一牧童见之，拊掌大笑，曰：“此画斗牛也。牛斗，力在角，尾搐入两股间，今乃掉尾而斗，谬矣。”处士笑而然之。</p>
+                    <p class="leading-relaxed">古语有云：“耕当问奴，织当问婢。”不可改也。</p>
+                </div>
+                <div>
+                    <h4 class="text-lg mb-2 text-yellow-300">《书黄筌画雀》</h4>
+                    <p class="leading-relaxed mb-2">黄筌画飞鸟，颈足皆展。或曰：“飞鸟缩颈则展足，缩足则展颈，无两展者。”验之信然。</p>
+                    <p class="leading-relaxed">乃知观物不审者，虽画师且不能，况其大者乎？君子是以务学而好问也。</p>
+                </div>
+            </div>
+            <h3 class="text-xl mb-4 text-orange-300">字词注释</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="text-lg mb-2 text-yellow-300">《书戴嵩画牛》注释</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>杜处士：姓杜的读书人，“处士”指未做官的文人。</li>
+                        <li>所宝：所珍藏的（书画），宝为动词，珍藏。</li>
+                        <li>锦囊玉轴：用锦缎做画套，用玉做轴头，形容对画的珍视。</li>
+                        <li>曝：晒，此处指晾晒书画。</li>
+                        <li>拊掌：拍手，形容牧童笑得开心。</li>
+                        <li>搐：抽缩、紧缩。</li>
+                        <li>股：大腿，古文中“股”多指大腿，“胫”指小腿。</li>
+                        <li>掉尾：摇尾巴，掉为摇动的意思。</li>
+                        <li>谬矣：错了啊，谬为错误。</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg mb-2 text-yellow-300">《书黄筌画雀》注释</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>黄筌：五代时期西蜀著名画家，擅长花鸟写生。</li>
+                        <li>展：伸展、张开。</li>
+                        <li>或曰：有人说，或为不定指代词。</li>
+                        <li>验之信然：验证后确实是这样，信然为确实如此。</li>
+                        <li>审：仔细观察、审察，此处指细致地看。</li>
+                        <li>虽：即使，表让步。</li>
+                        <li>务学：致力于学习，务为致力、从事。</li>
+                        <li>好问：喜爱提问、乐于请教。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">1. 画中错误 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">《书戴嵩画牛》和《书黄筌画雀》的错误之处分别是？</p>
+                <div class="grid grid-cols-1 gap-4 mt-4">
+                    <div>
+                        <label class="block mb-2">《书戴嵩画牛》：</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="map-option" data-value="掉尾而斗" data-correct="true">掉尾而斗</div>
+                            <div class="map-option" data-value="尾搐入两股间" data-correct="false">尾搐入两股间</div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mb-2">《书黄筌画雀》：</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="map-option" data-value="颈足皆展" data-correct="true">颈足皆展</div>
+                            <div class="map-option" data-value="缩颈展足" data-correct="false">缩颈展足</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-mistake">检查答案</button>
+                <p id="mistake-result" class="mt-4 font-bold"></p>
+            </div>
+            <!-- 核心修改：作者观点从拖拽改为多项选择+干扰题 -->
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">2. 作者观点 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">两篇文言文共同的作者观点是？（可多选，选全正确项得分）</p>
+                <div class="flex flex-wrap gap-3 mt-4" id="viewpoint-options">
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="耕当问奴，织当问婢">① 耕当问奴，织当问婢</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="君子是以务学而好问也">② 君子是以务学而好问也</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="纸上得来终觉浅，绝知此事要躬行">③ 纸上得来终觉浅，绝知此事要躬行（干扰项）</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="三人行，必有我师焉">④ 三人行，必有我师焉（干扰项）</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="读书破万卷，下笔如有神">⑤ 读书破万卷，下笔如有神（干扰项）</div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-viewpoint">检查答案</button>
+                <p id="viewpoint-result" class="mt-4 font-bold"></p>
+            </div>
+            <div class="bg-black/40 p-6 rounded-xl md:col-span-2">
+                <h3 class="text-xl mb-4">3. 道理感悟 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">两篇文言文告诉我们在学习和生活中要？（可多选）</p>
+                <div class="flex flex-wrap gap-3 mt-4" id="truth-options">
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="仔细观察">仔细观察</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="虚心好问">虚心好问</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="尊重常识">尊重常识</div>
+                    <div class="feature-option px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="迷信权威">迷信权威</div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-truth">检查答案</button>
+                <p id="truth-result" class="mt-4 font-bold"></p>
+            </div>
+        </div>
+        <div class="text-center mt-8">
+            <button class="bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition" id="next-level-3">进入下一关</button>
+        </div>
+    </div>
+
+    <!-- 关卡4：拓展运用关 -->
+    <div id="level-4" class="level-container">
+        <h2 class="text-2xl mb-6 text-center">关卡4：拓展运用关 <span class="text-sm">(共20分)</span></h2>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">1. 仿写句子 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">仿照《伯牙鼓琴》句式仿写（例：方鼓琴而志在明月，锺子期曰："善哉乎鼓琴，皎皎乎若明月"）：</p>
+                <textarea id="imitate-text" rows="3" class="w-full px-3 py-2 rounded-lg mt-4 bg-white/90 text-black" placeholder="方鼓琴而志在____，锺子期曰：'善哉乎鼓琴，____乎若____'"></textarea>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-imitate">检查答案</button>
+                <p id="imitate-result" class="mt-4 font-bold"></p>
+            </div>
+            <div class="bg-black/40 p-6 rounded-xl">
+                <h3 class="text-xl mb-4">2. 名句积累 <span class="text-sm">(10分)</span></h3>
+                <p class="mb-4">下列哪句诗与"知音"主题无关？（点击选择）</p>
+                <div class="grid grid-cols-2 gap-4 mt-4" id="poem-options">
+                    <div class="toast-option px-3 py-3 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="A">A. 锺期一见知，山水千秋闻</div>
+                    <div class="toast-option px-3 py-3 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="B">B. 海内存知己，天涯若比邻</div>
+                    <div class="toast-option px-3 py-3 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="C">C. 劝君更尽一杯酒，西出阳关无故人</div>
+                    <div class="toast-option px-3 py-3 rounded-lg bg-white/20 hover:bg-white/30 cursor-pointer transition" data-value="D">D. 春风又绿江南岸，明月何时照我还</div>
+                </div>
+                <button class="mt-6 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition" id="check-poem">检查答案</button>
+                <p id="poem-result" class="mt-4 font-bold"></p>
+            </div>
+        </div>
+        <div class="text-center mt-10 bg-black/40 p-8 rounded-xl max-w-3xl mx-auto" id="certificate" style="display: none;">
+            <h3 class="text-2xl mb-4">国学大师认证证书</h3>
+            <p class="text-xl mb-6">恭喜你通过所有关卡，成功获得“____级国学大师”称号！</p>
+            <div class="w-40 h-40 bg-yellow-400 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-yellow-900" id="cert-level">
+                青铜
+            </div>
+        </div>
+    </div>
+
+    <!-- 得分评价面板 -->
+    <div class="score-panel" id="score-panel">
+        <h2 class="text-3xl mb-4 text-yellow-400">你的最终成绩</h2>
+        <p class="text-2xl mb-6" id="score-text">总分：0/100分</p>
+        <p class="text-xl mb-8" id="eval-text">国学萌新一枚！建议再研读文言经典，重拾古风雅韵～</p>
+        <button class="bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition text-lg" id="back-home">返回首页</button>
+    </div>
+    <div class="badge" id="badge-1">字词小达人</div>
+    <div class="badge" id="badge-2">文意解读师</div>
+    <div class="badge" id="badge-3">对比鉴赏家</div>
+    <div class="badge" id="badge-4">国学传承人</div>
+
+    <script>
+        let correctAnswerCount = 0;
+        let score = 0;
+        let sound = null;
+        let draggedNum = null; // 保留变量，避免其他逻辑报错
+        let selectedRelationship = '';
+        let selectedMistake1 = '';
+        let selectedMistake2 = '';
+        let selectedTruth = [];
+        let selectedPoem = '';
+        // 新增：存储作者观点的选中项
+        let selectedViewpoints = [];
+
+        // 1. 音乐播放逻辑
+        document.getElementById('sound-btn').addEventListener('click', () => {
+            if (!sound) {
+                try {
+                    sound = new Howl({
+                        src: ['https://cdn.pixabay.com/download/audio/2022/07/23/audio_999998608f.mp3?filename=chinese-traditional-guzheng-124103.mp3'],
+                        loop: true,
+                        volume: 0.5
+                    });
+                } catch (e) {
+                    console.log('音频加载失败:', e);
+                    alert('古乐加载失败，无法播放');
+                    return;
+                }
+            }
+            if (sound.playing()) {
+                sound.pause();
+                document.getElementById('sound-btn').textContent = '播放古乐';
+            } else {
+                sound.play();
+                document.getElementById('sound-btn').textContent = '暂停古乐';
+            }
+        });
+
+        // 2. 关卡切换逻辑
+        const levelNavs = document.querySelectorAll('.level-nav');
+        const levelContainers = document.querySelectorAll('.level-container');
+        
+        const switchLevel = (levelNum) => {
+            levelContainers.forEach(container => {
+                container.classList.remove('active');
+            });
+            const targetLevel = document.getElementById(`level-${levelNum}`);
+            if (targetLevel) {
+                targetLevel.classList.add('active');
+            } else if (levelNum > 4) {
+                showScoreEval();
+            }
+        };
+        levelNavs.forEach(nav => {
+            nav.addEventListener('click', () => {
+                const level = nav.getAttribute('data-level');
+                switchLevel(level);
+            });
+        });
+        document.getElementById('start-btn').addEventListener('click', () => {
+            switchLevel(1);
+            correctAnswerCount = 0;
+            score = 0;
+            document.getElementById('score-panel').classList.remove('show');
+        });
+
+        // 3. 关卡1逻辑
+        // 读音辨析
+        const sheepList = document.querySelectorAll('.sheep');
+        let selectedSheep = [];
+        sheepList.forEach(sheep => {
+            sheep.addEventListener('click', () => {
+                sheep.classList.toggle('ring-4');
+                sheep.classList.toggle('ring-red-500');
+                const option = sheep.getAttribute('data-option');
+                
+                if (sheep.classList.contains('ring-red-500')) {
+                    if (!selectedSheep.includes(option)) selectedSheep.push(option);
+                } else {
+                    selectedSheep = selectedSheep.filter(item => item !== option);
+                }
+            });
+        });
+        document.getElementById('check-pronunciation').addEventListener('click', () => {
+            const correctError = ['B', 'D'];
+            const isCorrect = selectedSheep.length === correctError.length && 
+                selectedSheep.every(option => correctError.includes(option));
+            const resultEl = document.getElementById('pronunciation-result');
+            
+            if (isCorrect) {
+                resultEl.textContent = '读音判断正确！';
+                resultEl.style.color = '#90ee90';
+                correctAnswerCount++;
+                score += 10;
+            } else {
+                resultEl.textContent = `错误，正确错误选项是：${correctError.join(', ')}`;
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        // 字形选择
+        const tentList = document.querySelectorAll('.mongol-tent');
+        let selectedTents = {};
+        tentList.forEach(tent => {
+            tent.addEventListener('click', () => {
+                const char = tent.getAttribute('data-char');
+                const parent = tent.parentElement;
+                parent.querySelectorAll('.mongol-tent').forEach(t => {
+                    t.classList.remove('ring-4', 'ring-green-500');
+                });
+                tent.classList.add('ring-4', 'ring-green-500');
+                selectedTents[parent.previousElementSibling.textContent] = tent.getAttribute('data-correct') === 'true';
+            });
+        });
+        document.getElementById('check-character').addEventListener('click', () => {
+            const correctCount = Object.values(selectedTents).filter(Boolean).length;
+            const resultEl = document.getElementById('character-result');
+            
+            if (correctCount === 2) {
+                resultEl.textContent = '字形选择全对！';
+                resultEl.style.color = '#90ee90';
+                correctAnswerCount++;
+                score += 10;
+            } else {
+                resultEl.textContent = `字形选择对了${correctCount}个，再加油！`;
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        // 字义匹配
+        const hadas = document.querySelectorAll('.hada');
+        const dropTargetsMeaning = document.querySelectorAll('#level-1 .drop-target');
+        let selectedHada = null;
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            .hada.selected {
+                border: 3px solid #ffd700;
+                box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            }
+            .drop-target.highlight {
+                background-color: rgba(255, 215, 0, 0.3);
+                border: 2px dashed #ffd700;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        dropTargetsMeaning.forEach(target => {
+            if (!target.textContent.trim()) {
+                target.textContent = '点击选择...';
+            }
+            
+            target.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                target.classList.add('highlight');
+            });
+            
+            target.addEventListener('dragleave', () => {
+                target.classList.remove('highlight');
+            });
+            
+            target.addEventListener('drop', (e) => {
+                e.preventDefault();
+                target.classList.remove('highlight');
+                
+                if (selectedHada) {
+                    target.textContent = selectedHada.textContent;
+                    target.setAttribute('data-selected', selectedHada.getAttribute('data-value'));
+                    selectedHada.classList.remove('selected');
+                    selectedHada = null;
+                }
+            });
+        });
+        
+        hadas.forEach(hada => {
+            hada.setAttribute('draggable', 'true');
+            
+            hada.addEventListener('dragstart', () => {
+                hada.classList.add('selected');
+                selectedHada = hada;
+            });
+            
+            hada.addEventListener('dragend', () => {
+                hada.classList.remove('selected');
+            });
+            
+            hada.addEventListener('click', () => {
+                hadas.forEach(h => h.classList.remove('selected'));
+                hada.classList.add('selected');
+                selectedHada = hada;
+            });
+        });
+        
+        document.getElementById('check-meaning').addEventListener('click', () => {
+            let correct = true;
+            const answers = {1: '1', 2: '2', 3: '3', 4: '4'};
+            
+            dropTargetsMeaning.forEach(target => {
+                const index = target.getAttribute('data-index');
+                const selected = target.getAttribute('data-selected');
+                
+                if (selected !== answers[index]) {
+                    correct = false;
+                }
+            });
+            
+            const resultEl = document.getElementById('meaning-result');
+            if (correct) {
+                resultEl.textContent = '字义匹配完全正确！';
+                resultEl.style.color = '#90ee90';
+                correctAnswerCount++;
+                score += 10;
+            } else {
+                resultEl.textContent = '字义匹配有错误，再检查一下吧！';
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        document.getElementById('next-level-1').addEventListener('click', () => {
+            switchLevel(2);
+            setTimeout(() => {
+                document.getElementById('badge-1').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('badge-1').classList.remove('show');
+                }, 2000);
+            }, 500);
+        });
+
+        // 4. 关卡2逻辑
+        // 节奏划分
+        const telescopes = document.querySelectorAll('.telescope');
+        telescopes.forEach(telescope => {
+            telescope.addEventListener('click', () => {
+                telescopes.forEach(t => {
+                    t.classList.remove('ring-4', 'ring-green-500');
+                });
+                telescope.classList.add('ring-4', 'ring-green-500');
+                
+                const resultEl = document.getElementById('rhythm-result');
+                if (telescope.getAttribute('data-role') === 'A') {
+                    resultEl.textContent = '正确！朗读节奏划分得当。';
+                    resultEl.style.color = '#90ee90';
+                    score += 10;
+                } else {
+                    resultEl.textContent = '错误，正确划分是：方鼓琴/而志/在太山';
+                    resultEl.style.color = '#ff6b6b';
+                }
+            });
+        });
+
+        // 人物关系
+        const relationshipOptions = document.querySelectorAll('#relationship-options .feature-option');
+        relationshipOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                relationshipOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedRelationship = option.getAttribute('data-value');
+            });
+        });
+
+        document.getElementById('check-relationship').addEventListener('click', () => {
+            const resultEl = document.getElementById('relationship-result');
+            if (selectedRelationship === '知恩图报') {
+                resultEl.textContent = '正确！"知恩图报"不适合形容他们的关系。';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+            } else {
+                resultEl.textContent = '错误，正确答案是：知恩图报';
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        document.getElementById('next-level-2').addEventListener('click', () => {
+            switchLevel(3);
+            setTimeout(() => {
+                document.getElementById('badge-2').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('badge-2').classList.remove('show');
+                }, 2000);
+            }, 500);
+        });
+
+        // 5. 关卡3逻辑
+        // 画中错误
+        const mapOptions = document.querySelectorAll('.map-option');
+        mapOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const parentGroup = option.parentElement;
+                parentGroup.querySelectorAll('.map-option').forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                if (parentGroup.previousElementSibling.textContent.includes('《书戴嵩画牛》')) {
+                    selectedMistake1 = option.getAttribute('data-value');
+                } else if (parentGroup.previousElementSibling.textContent.includes('《书黄筌画雀》')) {
+                    selectedMistake2 = option.getAttribute('data-value');
+                }
+            });
+        });
+
+        document.getElementById('check-mistake').addEventListener('click', () => {
+            const resultEl = document.getElementById('mistake-result');
+            const isCorrect1 = selectedMistake1 === '掉尾而斗';
+            const isCorrect2 = selectedMistake2 === '颈足皆展';
+            
+            if (isCorrect1 && isCorrect2) {
+                resultEl.textContent = '两幅画的错误都找对了，真棒！';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+            } else if (isCorrect1 || isCorrect2) {
+                resultEl.textContent = '只找对了一处错误，再仔细看看！';
+                resultEl.style.color = '#ffd93d';
+            } else {
+                resultEl.textContent = '错误，正确答案是：《书戴嵩画牛》-掉尾而斗，《书黄筌画雀》-颈足皆展';
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        // 核心修改：作者观点多项选择+干扰题逻辑
+        const viewpointOptions = document.querySelectorAll('#viewpoint-options .feature-option');
+        viewpointOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                option.classList.toggle('selected');
+                const value = option.getAttribute('data-value');
+                
+                if (option.classList.contains('selected')) {
+                    if (!selectedViewpoints.includes(value)) {
+                        selectedViewpoints.push(value);
+                    }
+                } else {
+                    selectedViewpoints = selectedViewpoints.filter(item => item !== value);
+                }
+            });
+        });
+
+        document.getElementById('check-viewpoint').addEventListener('click', () => {
+            const resultEl = document.getElementById('viewpoint-result');
+            const correctAnswers = ['耕当问奴，织当问婢', '君子是以务学而好问也'];
+            const isAllCorrect = selectedViewpoints.length === correctAnswers.length &&
+                selectedViewpoints.every(ans => correctAnswers.includes(ans));
+
+            if (isAllCorrect) {
+                resultEl.textContent = '正确！两篇文章都强调了「实践出真知+好问」的核心观点。';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+            } else if (selectedViewpoints.length === 0) {
+                resultEl.textContent = '请先选择至少一个观点！';
+                resultEl.style.color = '#ffd93d';
+            } else {
+                const missing = correctAnswers.filter(ans => !selectedViewpoints.includes(ans));
+                const extra = selectedViewpoints.filter(ans => !correctAnswers.includes(ans));
+                let message = '答案有误！';
+                
+                if (missing.length > 0) {
+                    message += ` 缺少正确项：${missing.join('、')}`;
+                }
+                if (extra.length > 0) {
+                    message += ` 误选干扰项：${extra.join('、')}`;
+                }
+                
+                resultEl.textContent = message;
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        // 道理感悟
+        const truthOptions = document.querySelectorAll('#truth-options .feature-option');
+        truthOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                option.classList.toggle('selected');
+                const value = option.getAttribute('data-value');
+                
+                if (option.classList.contains('selected')) {
+                    if (!selectedTruth.includes(value)) {
+                        selectedTruth.push(value);
+                    }
+                } else {
+                    selectedTruth = selectedTruth.filter(item => item !== value);
+                }
+            });
+        });
+
+        document.getElementById('check-truth').addEventListener('click', () => {
+            const resultEl = document.getElementById('truth-result');
+            const correctAnswers = ['仔细观察', '虚心好问', '尊重常识'];
+            const isAllCorrect = selectedTruth.length === correctAnswers.length &&
+                selectedTruth.every(ans => correctAnswers.includes(ans));
+            
+            if (isAllCorrect) {
+                resultEl.textContent = '感悟完全正确！学习就应该这样！';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+            } else {
+                const missing = correctAnswers.filter(ans => !selectedTruth.includes(ans));
+                const extra = selectedTruth.filter(ans => !correctAnswers.includes(ans));
+                let message = '有偏差哦！';
+                
+                if (missing.length > 0) {
+                    message += ` 缺少：${missing.join('、')}`;
+                }
+                if (extra.length > 0) {
+                    message += ` 错误选择：${extra.join('、')}`;
+                }
+                
+                resultEl.textContent = message;
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        document.getElementById('next-level-3').addEventListener('click', () => {
+            switchLevel(4);
+            setTimeout(() => {
+                document.getElementById('badge-3').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('badge-3').classList.remove('show');
+                }, 2000);
+            }, 500);
+        });
+
+        // 6. 关卡4逻辑
+        // 仿写句子
+        document.getElementById('check-imitate').addEventListener('click', () => {
+            const imitateText = document.getElementById('imitate-text').value.trim();
+            const resultEl = document.getElementById('imitate-result');
+            
+            if (imitateText.length === 0) {
+                resultEl.textContent = '请输入仿写内容！';
+                resultEl.style.color = '#ffd93d';
+                return;
+            }
+            
+            if (imitateText.includes('方鼓琴而志在') && imitateText.includes('善哉乎鼓琴') && imitateText.includes('乎若')) {
+                resultEl.textContent = '仿写符合要求，很有文采！';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+                document.getElementById('certificate').style.display = 'block';
+            } else {
+                resultEl.textContent = '仿写格式不符合要求，请参考示例！';
+                resultEl.style.color = '#ff6b6b';
+            }
+        });
+
+        // 名句积累
+        const poemOptions = document.querySelectorAll('#poem-options .toast-option');
+        poemOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                poemOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedPoem = option.getAttribute('data-value');
+            });
+        });
+
+        document.getElementById('check-poem').addEventListener('click', () => {
+            const resultEl = document.getElementById('poem-result');
+            
+            if (selectedPoem === 'D') {
+                resultEl.textContent = '正确！"春风又绿江南岸，明月何时照我还"表达的是思乡之情。';
+                resultEl.style.color = '#90ee90';
+                score += 10;
+            } else if (selectedPoem === '') {
+                resultEl.textContent = '请先选择一个选项！';
+                resultEl.style.color = '#ffd93d';
+            } else {
+                resultEl.textContent = '错误，正确答案是D选项。';
+                resultEl.style.color = '#ff6b6b';
+            }
+            
+            if (score >= 80) {
+                document.getElementById('cert-level').textContent = '黄金';
+            } else if (score >= 60) {
+                document.getElementById('cert-level').textContent = '白银';
+            } else {
+                document.getElementById('cert-level').textContent = '青铜';
+            }
+            document.getElementById('certificate').style.display = 'block';
+        });
+
+        // 7. 结果评价（补全截断的代码，修复核心语法错误）
+        function showScoreEval() {
+            document.getElementById('score-text').textContent = `总分：${score}/100分`;
+            const evalText = document.getElementById('eval-text');
+            
+            if (score >= 90) {
+                evalText.textContent = '国学大师非你莫属！对文言文的理解已臻化境，佩服佩服！';
+            } else if (score >= 70) {
+                evalText.textContent = '相当出色！对文言文有深入理解，继续努力可成大师！';
+            } else if (score >= 60) {
+                evalText.textContent = '恭喜过关！对文言文有基本掌握，仍有提升空间。';
+            } else {
+                evalText.textContent = '国学萌新一枚！建议再研读文言经典，重拾古风雅韵～';
+            }
+            
+            document.getElementById('score-panel').classList.add('show');
+        }
+
+        document.getElementById('back-home').addEventListener('click', () => {
+            document.getElementById('score-panel').classList.remove('show');
+            levelContainers.forEach(container => {
+                container.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>

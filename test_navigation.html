@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航逻辑测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .test-container {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .results {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .highlight {
+            background-color: #ffffcc;
+        }
+        .pass {
+            color: green;
+        }
+        .fail {
+            color: red;
+        }
+        .warning {
+            color: orange;
+        }
+    </style>
+</head>
+<body>
+    <h1>应用程序导航逻辑测试</h1>
+    
+    <div class="test-container">
+        <h2>测试场景</h2>
+        <p>以下按钮将帮助您测试不同的导航场景。点击后，检查控制台输出以查看详细信息。</p>
+        
+        <button onclick="testFirstVisit()">测试首次访问</button>
+        <button onclick="testLoggedInRedirect()">测试登录后重定向</button>
+        <button onclick="testExpiredSession()">测试会话过期</button>
+        <button onclick="clearAllStorage()">清除所有存储</button>
+        <button onclick="navigateTo('index.html')">前往主页面</button>
+        <button onclick="navigateTo('login.html')">前往登录页面</button>
+    </div>
+    
+    <div class="test-container">
+        <h2>当前存储状态</h2>
+        <div id="storage-status" class="results">
+            点击按钮查看状态...
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试结果</h2>
+        <div id="test-results" class="results">
+            点击测试按钮开始验证...
+        </div>
+    </div>
+
+    <script>
+        // 存储测试结果的数组
+        let testResults = [];
+        
+        // 添加测试结果到输出面板
+        function addTestResult(description, result, details = '') {
+            const resultClass = result === 'pass' ? 'pass' : result === 'fail' ? 'fail' : 'warning';
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const resultStr = `[${timestamp}] ${description}: <span class="${resultClass}">${result.toUpperCase()}</span>${details ? '\n详情: ' + details : ''}\n`;
+            testResults.push(resultStr);
+            
+            document.getElementById('test-results').innerHTML = testResults.join('');
+            // 滚动到最新结果
+            const resultsElement = document.getElementById('test-results');
+            resultsElement.scrollTop = resultsElement.scrollHeight;
+        }
+        
+        // 显示当前存储状态
+        function displayStorageStatus() {
+            try {
+                let status = '';
+                
+                // 检查localStorage可用性
+                if (typeof localStorage !== 'undefined') {
+                    status += 'localStorage可用\n';
+                    
+                    // 检查各个存储项
+                    const currentUser = localStorage.getItem('currentUser');
+                    const lastLoginTime = localStorage.getItem('lastLoginTime');
+                    const loginStatus = localStorage.getItem('loginStatus');
+                    
+                    status += `currentUser: ${currentUser ? '存在' : '不存在'}${currentUser ? '\n' + JSON.stringify(JSON.parse(currentUser), null, 2) : ''}\n`;
+                    status += `lastLoginTime: ${lastLoginTime || '不存在'}\n`;
+                    status += `loginStatus: ${loginStatus ? '存在' : '不存在'}${loginStatus ? '\n' + JSON.stringify(JSON.parse(loginStatus), null, 2) : ''}\n`;
+                    
+                    // 检查会话是否过期
+                    if (lastLoginTime) {
+                        const loginTime = new Date(lastLoginTime);
+                        const now = new Date();
+                        const diffHours = (now - loginTime) / (1000 * 60 * 60);
+                        const isExpired = diffHours >= 24; // 假设24小时过期
+                        
+                        status += `会话时间: ${diffHours.toFixed(2)}小时 ${isExpired ? '(已过期)' : '(有效)'}\n`;
+                    }
+                } else {
+                    status += 'localStorage不可用\n';
+                }
+                
+                document.getElementById('storage-status').textContent = status;
+            } catch (error) {
+                document.getElementById('storage-status').textContent = '获取存储状态时出错: ' + error.message;
+            }
+        }
+        
+        // 测试首次访问场景
+        function testFirstVisit() {
+            // 清除存储模拟首次访问
+            clearAllStorage();
+            
+            addTestResult('测试首次访问场景', 'info', '已清除所有存储，模拟首次访问');
+            addTestResult('检查index.html重定向', 'pending', '访问index.html应重定向到login.html');
+            addTestResult('检查login.html行为', 'pending', '访问login.html应保持不变');
+            
+            // 显示存储状态
+            displayStorageStatus();
+            
+            // 提示用户手动测试
+            alert('首次访问测试已准备就绪。请手动访问index.html，检查是否正确重定向到login.html。然后访问login.html，检查是否停留在该页面。测试结果会在控制台显示。');
+            
+            // 记录用户行为日志
+            console.log('\n=== 首次访问测试 ===');
+            console.log('已清除所有存储，模拟首次访问');
+            console.log('预期行为:');
+            console.log('1. 访问index.html应自动重定向到login.html');
+            console.log('2. 访问login.html应保持在当前页面');
+            console.log('请手动测试并查看浏览器控制台了解详细重定向信息');
+        }
+        
+        // 测试登录后重定向
+        function testLoggedInRedirect() {
+            try {
+                // 创建模拟用户数据
+                const mockUser = {
+                    idCard: '110101199001011234',
+                    name: '测试用户',
+                    type: 'user'
+                };
+                
+                // 设置登录状态
+                localStorage.setItem('currentUser', JSON.stringify(mockUser));
+                localStorage.setItem('lastLoginTime', new Date().toISOString());
+                localStorage.setItem('loginStatus', JSON.stringify({
+                    isAuthenticated: true,
+                    authType: 'user',
+                    timestamp: new Date().toISOString()
+                }));
+                
+                addTestResult('测试登录后重定向', 'info', '已设置模拟登录状态');
+                addTestResult('检查login.html重定向', 'pending', '访问login.html应重定向到index.html');
+                addTestResult('检查index.html行为', 'pending', '访问index.html应正常显示');
+                
+                // 显示存储状态
+                displayStorageStatus();
+                
+                // 提示用户手动测试
+                alert('登录状态测试已准备就绪。请手动访问login.html，检查是否正确重定向到index.html。然后刷新index.html，检查是否保持在该页面。测试结果会在控制台显示。');
+                
+                // 记录用户行为日志
+                console.log('\n=== 登录后重定向测试 ===');
+                console.log('已设置模拟登录状态:');
+                console.log(JSON.stringify(mockUser, null, 2));
+                console.log('预期行为:');
+                console.log('1. 访问login.html应自动重定向到index.html');
+                console.log('2. 访问index.html应正常显示内容');
+            } catch (error) {
+                addTestResult('设置模拟登录状态', 'fail', error.message);
+            }
+        }
+        
+        // 测试会话过期
+        function testExpiredSession() {
+            try {
+                // 创建模拟用户数据，但设置过期时间
+                const mockUser = {
+                    idCard: '110101199001011234',
+                    name: '测试用户',
+                    type: 'user'
+                };
+                
+                // 设置过期的登录状态 (25小时前)
+                const expiredDate = new Date();
+                expiredDate.setHours(expiredDate.getHours() - 25);
+                
+                localStorage.setItem('currentUser', JSON.stringify(mockUser));
+                localStorage.setItem('lastLoginTime', expiredDate.toISOString());
+                localStorage.setItem('loginStatus', JSON.stringify({
+                    isAuthenticated: true,
+                    authType: 'user',
+                    timestamp: expiredDate.toISOString()
+                }));
+                
+                addTestResult('测试会话过期', 'info', '已设置过期的登录状态');
+                addTestResult('检查过期会话处理', 'pending', '会话过期应重定向到login.html');
+                
+                // 显示存储状态
+                displayStorageStatus();
+                
+                // 提示用户手动测试
+                alert('会话过期测试已准备就绪。请访问index.html，检查是否正确识别会话过期并重定向到login.html。测试结果会在控制台显示。');
+                
+                // 记录用户行为日志
+                console.log('\n=== 会话过期测试 ===');
+                console.log('已设置过期的登录状态 (25小时前):');
+                console.log(JSON.stringify(mockUser, null, 2));
+                console.log('预期行为:');
+                console.log('1. 访问index.html应检测到会话过期');
+                console.log('2. 自动重定向到login.html并清除过期会话');
+            } catch (error) {
+                addTestResult('设置过期会话状态', 'fail', error.message);
+            }
+        }
+        
+        // 清除所有存储
+        function clearAllStorage() {
+            try {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('lastLoginTime');
+                localStorage.removeItem('loginStatus');
+                
+                addTestResult('清除所有存储', 'pass', '已成功清除localStorage中的所有认证信息');
+                
+                // 显示存储状态
+                displayStorageStatus();
+            } catch (error) {
+                addTestResult('清除存储', 'fail', error.message);
+            }
+        }
+        
+        // 导航到指定页面
+        function navigateTo(url) {
+            addTestResult(`导航到${url}`, 'info', '正在执行页面导航');
+            window.location.href = url;
+        }
+        
+        // 页面加载时显示当前状态
+        window.addEventListener('DOMContentLoaded', () => {
+            displayStorageStatus();
+            console.log('\n=== 导航测试工具已加载 ===');
+            console.log('使用页面上的按钮测试不同的导航场景');
+        });
+    </script>
+</body>
+</html>
